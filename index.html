@@ -117,6 +117,14 @@
   .hist{margin-top:14px}
   .hist h2{margin-top:2px}
   .charttitle{font-size:13px;color:var(--mute);margin:10px 0 0}
+  .hhead{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+  .hf{display:flex;gap:5px}
+  .hf .ghost.small{padding:5px 9px;font-size:12.5px;white-space:nowrap}
+  .ghost.on{background:#e8ecff;border-color:#c5cff5;color:#2b3fa8}
+  .ci{height:1.35em;width:auto;vertical-align:-0.32em;display:inline-block;margin-right:2px}
+  .ci+.ci{margin-left:1px}
+  table.ht{font-size:13px} table.ht td,table.ht th{padding:4px 3px;white-space:nowrap}
+  table.ht td.md{font-size:12px}
   .tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
   .card,.hist{min-width:0}
   @media (max-width:359px){
@@ -456,7 +464,7 @@ function makeWordStream(stableMs){
 (function(){
   const $ = id => document.getElementById(id);
   const REQ = 5;           // 5 mesures stables de 50 ms = 250 ms de note tenue
-  const HKEY = 'solfege.v1.games', SKEY = 'solfege.v1.sound', LKEY = 'solfege.v1.look', RKEY = 'solfege.v1.review', RPKEY = 'solfege.v1.reviewPct', KKEY = 'solfege.v1.kbd', AKEY = 'solfege.v1.answer', PKEY = 'solfege.v1.pos', RUKEY = 'solfege.v1.ruler', CKEY = 'solfege.v1.clef';
+  const HKEY = 'solfege.v1.games', SKEY = 'solfege.v1.sound', LKEY = 'solfege.v1.look', RKEY = 'solfege.v1.review', RPKEY = 'solfege.v1.reviewPct', KKEY = 'solfege.v1.kbd', AKEY = 'solfege.v1.answer', PKEY = 'solfege.v1.pos', RUKEY = 'solfege.v1.ruler', CKEY = 'solfege.v1.clef', HFKEY = 'solfege.v1.histFilter';
   let S = null;            // session en cours
   let ctx = null, an = null, buf = null, stream = null, timer = null, clockTimer = null;
   let soundOn = true;
@@ -1008,28 +1016,62 @@ function makeWordStream(stableMs){
     return s;
   }
 
-  const fmtDate = t => new Date(t).toLocaleString('fr-FR', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'});
+  // « 28/11 20h »
+  const fmtDate = t => { const d = new Date(t), p = x => String(x).padStart(2, '0'); return `${p(d.getDate())}/${p(d.getMonth()+1)} ${d.getHours()}h`; };
+
+  // Petites clés pour l'historique
+  function clefIcon(c){
+    if(c === 'sol') return `<svg class="ci" viewBox="-19 -55 40 104" aria-label="clé de sol"><path d="${TREBLE}" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    if(c === 'fa') return `<svg class="ci" viewBox="-14 -24 52 72" aria-label="clé de fa"><path d="${BASS}" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><circle cx="-6" cy="0" r="6" fill="currentColor"/><circle cx="33" cy="-8" r="4" fill="currentColor"/><circle cx="33" cy="8" r="4" fill="currentColor"/></svg>`;
+    return '';
+  }
+  // Filtres de l'historique (mémorisés) : clé et position
+  const HF_CLEF = [['all','Clé : toutes'],['sol','Clé : sol'],['fa','Clé : fa']];
+  const HF_POS = [['all','Lignes + inter.'],['lines','Lignes'],['spaces','Interlignes']];
+  let hf = {clef:'all', pos:'all'};
+  try{ const v = JSON.parse(localStorage.getItem(HFKEY) || '{}'); if(HF_CLEF.some(x => x[0] === v.clef)) hf.clef = v.clef; if(HF_POS.some(x => x[0] === v.pos)) hf.pos = v.pos; }catch(e){}
+  const hfMatch = g => (hf.clef === 'all' || (g.clef || 'both') === hf.clef) && (hf.pos === 'all' || (g.pos || 'all') === hf.pos);
 
   function renderHistory(){
-    const el = $('hist'), H = loadHist();
-    if(!H.length){ el.hidden = true; return; }
-    const recent = H.slice(-20);
-    const pcts = recent.map(g => g.pct);
-    const secs = recent.map(g => Math.round(g.avg/100)/10);
-    const best = Math.max(...H.map(g => g.pct));
-    const rows = H.slice(-8).reverse().map(g =>
-      `<tr><td>${fmtDate(g.t)}${g.fast ? ' ⚡' : ''}${(g.look||1) > 1 ? ' 👁' + g.look : ''}${g.rp ? ' 🔁' : ''}${g.ans === 'words' ? ' 🗣' : ''}${g.pos === 'lines' ? ' ≡' : g.pos === 'spaces' ? ' ◌' : ''}${g.ruler && g.ruler !== 'off' ? ' 📏' : ''}${g.clef === 'sol' ? ' (sol)' : g.clef === 'fa' ? ' (fa)' : ''}</td><td class="n">${g.n}</td><td class="n"><b>${g.pct} %</b></td><td class="n">${fmtTime(g.ms)}</td><td class="n">${(g.avg/1000).toFixed(1)} s</td></tr>`).join('');
-    el.innerHTML = `
-      <h2>Mes progrès</h2>
-      <div class="mute">${H.length} partie${H.length>1?'s':''} · meilleur score : <b>${best} %</b></div>
+    const el = $('hist'), ALL = loadHist();
+    if(!ALL.length){ el.hidden = true; return; }
+    const H = ALL.filter(hfMatch);
+    const lc = HF_CLEF.find(x => x[0] === hf.clef), lp = HF_POS.find(x => x[0] === hf.pos);
+    const filters = `<div class="hf">
+        <button class="ghost small${hf.clef !== 'all' ? ' on' : ''}" id="hfClef">${hf.clef !== 'all' ? clefIcon(hf.clef) + ' ' : ''}${lc[1]}</button>
+        <button class="ghost small${hf.pos !== 'all' ? ' on' : ''}" id="hfPos">${lp[1]}</button>
+      </div>`;
+    let body;
+    if(!H.length){
+      body = `<p class="mute">Aucune partie pour ce filtre.</p>`;
+    } else {
+      const recent = H.slice(-20);
+      const pcts = recent.map(g => g.pct);
+      const secs = recent.map(g => Math.round(g.avg/100)/10);
+      const best = Math.max(...H.map(g => g.pct));
+      const rows = recent.slice().reverse().map(g => {
+        const mode = (g.clef === 'sol' || g.clef === 'fa' ? clefIcon(g.clef) : '')
+          + (g.pos === 'lines' ? '≡' : g.pos === 'spaces' ? '◌' : '')
+          + ((g.look||1) > 1 ? '👁' + g.look : '') + (g.fast ? '⚡' : '') + (g.ans === 'words' ? '🗣' : '')
+          + (g.ruler && g.ruler !== 'off' ? '📏' : '');
+        return `<tr><td>${fmtDate(g.t)}</td><td class="md">${mode}</td><td class="n">${g.n}</td><td class="n"><b>${g.pct}%</b></td><td class="n">${fmtTime(g.ms)}</td><td class="n">${(g.avg/1000).toFixed(1)}s</td></tr>`;
+      }).join('');
+      body = `
+      <div class="mute">${H.length} partie${H.length>1?'s':''}${H.length !== ALL.length ? ' (filtrées)' : ''} · meilleur score : <b>${best} %</b></div>
       <div class="charttitle">Score (% réussi du premier coup)</div>
       ${spark(pcts, 0, 100, ' %', '#3b5bdb')}
       <div class="charttitle">Temps moyen par note (plus bas = mieux)</div>
       ${spark(secs, 0, Math.max(...secs)*1.2 || 1, ' s', '#1a9b4b')}
-      <div class="mute" style="font-size:12px;margin-top:8px">⚡ son coupé · 👁 anticipation · 🔁 révision des notes ratées · 🗣 mots parlés · ≡ lignes seules · ◌ interlignes seuls · 📏 règle · (sol)/(fa) une seule clé</div>
-      <div class="tw"><table><tr><th>Date</th><th class="n">Notes</th><th class="n">Score</th><th class="n">Durée</th><th class="n">Moy.</th></tr>${rows}</table></div>
+      <div class="mute" style="font-size:12px;margin-top:8px">${clefIcon('sol')}${clefIcon('fa')} une seule clé · ≡ lignes · ◌ interlignes · 👁 anticipation · ⚡ son coupé · 🗣 mots parlés · 📏 règle</div>
+      <div class="tw"><table class="ht"><tr><th>Date</th><th>Mode</th><th class="n">Notes</th><th class="n">Score</th><th class="n">Durée</th><th class="n">Moy.</th></tr>${rows}</table></div>`;
+    }
+    el.innerHTML = `<div class="hhead"><h2>Mes progrès</h2>${filters}</div>${body}
       <div style="margin-top:10px"><button class="ghost small" id="clear">Effacer l'historique</button></div>`;
     el.hidden = false;
+    const cycle = (list, cur) => list[(list.findIndex(x => x[0] === cur) + 1) % list.length][0];
+    const save = () => { try{ localStorage.setItem(HFKEY, JSON.stringify(hf)); }catch(e){} renderHistory(); };
+    $('hfClef').onclick = () => { hf.clef = cycle(HF_CLEF, hf.clef); save(); };
+    $('hfPos').onclick = () => { hf.pos = cycle(HF_POS, hf.pos); save(); };
     let armed = false;
     $('clear').onclick = () => {
       if(!armed){ armed = true; $('clear').textContent = 'Appuie encore pour confirmer'; setTimeout(() => { armed = false; if($('clear')) $('clear').textContent = "Effacer l'historique"; }, 3000); return; }
@@ -1037,6 +1079,7 @@ function makeWordStream(stableMs){
       renderHistory();
     };
   }
+
 
   /* ---------- Fin et statistiques ---------- */
   function finish(){

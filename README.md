@@ -106,7 +106,7 @@ Chaque note ratée est mémorisée à sa position exacte sur la portée. Avec l'
 
 À la fin de chaque partie : score du premier coup, temps total et temps moyen par note, erreurs par nom de note, par clé, lignes et interlignes, notes corrigées et notes encore ratées. Tu es aussi comparé à **ta partie précédente jouée dans le même mode** (mêmes clés, mêmes positions, même façon de répondre…), pour des progrès qui veulent dire quelque chose.
 
-L'écran d'accueil garde l'historique avec deux courbes : ton score qui monte et ton temps par note qui descend.
+L'écran d'accueil garde l'historique avec deux courbes (ton score qui monte, ton temps par note qui descend) et tes 20 dernières parties, une par ligne. Deux boutons filtrent tout l'historique : **clé** (toutes, sol, fa) et **position** (lignes + interlignes, lignes, interlignes).
 
 <p align="center">
   <img src="docs/screenshots/08-bilan.png" width="280" alt="Bilan de fin de partie">
