@@ -55,6 +55,8 @@
   .nt{fill:#111;stroke:none}
   .stem{stroke:#111;stroke-width:1.8}
   .led{stroke:#111;stroke-width:1.5}
+  .swait .nt{fill:#a3a3a3} .swait .stem,.swait .led{stroke:#a3a3a3}
+  .gold.swait .nt{fill:#e8cf86;stroke:#c9a84a}
   .gold .nt{fill:#d4a017;stroke:#8a6400;stroke-width:1.2} .gold .stem,.gold .led{stroke:#b8860b}
   .ok .nt{fill:var(--ok);stroke:none} .ok .stem,.ok .led{stroke:var(--ok)}
   .bad .nt{fill:var(--bad);stroke:none} .bad .stem,.bad .led{stroke:var(--bad)}
@@ -64,7 +66,7 @@
   .anim .stem,.anim .led{transition:stroke .15s ease-out}
   .anim .nw:not(.cur):not(.ok) .nt{fill:#a3a3a3}
   .anim .nw:not(.cur):not(.ok) .stem,.anim .nw:not(.cur):not(.ok) .led{stroke:#a3a3a3}
-  .anim .nw.gold:not(.cur):not(.ok) .nt{fill:#e8cf86;stroke:#c9a84a}
+  .anim .nw.gold:not(.cur):not(.ok) .nt,.anim .nw:not(.cur):not(.ok) .gold .nt{fill:#e8cf86;stroke:#c9a84a}
   .anim .nw.gold:not(.cur):not(.ok) .stem,.anim .nw.gold:not(.cur):not(.ok) .led{stroke:#dcc06a}
   .nw.gone,.nw.enter{opacity:0}
   #cursor{fill:#e3e9ff}
@@ -168,6 +170,14 @@
           <option value="4">4 (anticipation)</option>
         </select>
       </div>
+      <div class="row" style="margin-top:10px">
+        <label for="voices">Notes</label>
+        <select id="voices">
+          <option value="one">Une note à la fois</option>
+          <option value="duo">Deux mains 🎹 (fa puis sol)</option>
+        </select>
+      </div>
+      <p class="mute" id="duoHint" style="margin:4px 0 0" hidden>🎹 À chaque étape, deux notes alignées : une en clé de fa, une en clé de sol, comme les deux mains. Lis toujours <b>la note de fa d'abord, puis celle de sol</b> : « do sol… mi la… ». En cas d'erreur, le couple recommence. Avec les mots parlés, enchaîne les couples sans pause.</p>
       <div class="row" style="margin-top:10px">
         <label for="clef">Clé</label>
         <select id="clef">
@@ -430,6 +440,10 @@ const WORD_VARIANTS = {
 const WORD_TO_STEP = {};
 Object.keys(WORD_VARIANTS).forEach(k => WORD_VARIANTS[k].forEach(w => WORD_TO_STEP[w] = +k));
 const WORD_GRAMMAR = JSON.stringify([...Object.keys(WORD_TO_STEP), '[unk]']);
+// Deux mains : les 49 couples en expressions (« do sol », « la la »…) ; c'est le vocabulaire le plus fiable
+// au prototype, en particulier pour les doublons
+const STRICT_NAMES = ['do','ré','mi','fa','sol','la','si'];
+const PAIR_GRAMMAR = JSON.stringify([...STRICT_NAMES.flatMap(a => STRICT_NAMES.map(b => a + ' ' + b)), '[unk]']);
 const tokenize = t => (t || '').toLowerCase().split(/[\s']+/).filter(Boolean);
 const tokenStep = w => (w in WORD_TO_STEP) ? WORD_TO_STEP[w] : null;   // null = mot non compris
 
@@ -438,18 +452,22 @@ const tokenStep = w => (w in WORD_TO_STEP) ? WORD_TO_STEP[w] : null;   // null =
 //  - dernier mot : accepté s'il n'a pas changé depuis stableMs
 //  - résultat final : le reste
 //  - skip() : tout ce qui a été entendu jusqu'ici est abandonné (après une erreur)
-function makeWordStream(stableMs){
+// follow : nombre de mots qui doivent suivre un mot pour le valider (1 en mode une note, 2 en Deux mains :
+// Vosk a ainsi le temps de corriger un mot avant qu'il soit pris en compte)
+function makeWordStream(stableMs, follow){
+  follow = follow || 1;
   let seen = [], used = 0, changedAt = 0;
   return {
     partial(toks, now){
       if(toks.length !== seen.length || toks.some((t,i) => t !== seen[i])){ seen = toks.slice(); changedAt = now; }
       const out = [];
-      while(used < seen.length - 1) out.push(seen[used++]);
+      while(used < seen.length - follow) out.push(seen[used++]);
       return out;
     },
     tick(now){
-      if(used < seen.length && now - changedAt >= stableMs) return [seen[used++]];
-      return [];
+      const out = [];
+      if(now - changedAt >= stableMs) while(used < seen.length) out.push(seen[used++]);
+      return out;
     },
     final(toks){
       const out = toks.slice(Math.min(used, toks.length));
@@ -464,7 +482,7 @@ function makeWordStream(stableMs){
 (function(){
   const $ = id => document.getElementById(id);
   const REQ = 5;           // 5 mesures stables de 50 ms = 250 ms de note tenue
-  const HKEY = 'solfege.v1.games', SKEY = 'solfege.v1.sound', LKEY = 'solfege.v1.look', RKEY = 'solfege.v1.review', RPKEY = 'solfege.v1.reviewPct', KKEY = 'solfege.v1.kbd', AKEY = 'solfege.v1.answer', PKEY = 'solfege.v1.pos', RUKEY = 'solfege.v1.ruler', CKEY = 'solfege.v1.clef', HFKEY = 'solfege.v1.histFilter';
+  const HKEY = 'solfege.v1.games', SKEY = 'solfege.v1.sound', LKEY = 'solfege.v1.look', RKEY = 'solfege.v1.review', RPKEY = 'solfege.v1.reviewPct', KKEY = 'solfege.v1.kbd', AKEY = 'solfege.v1.answer', PKEY = 'solfege.v1.pos', RUKEY = 'solfege.v1.ruler', CKEY = 'solfege.v1.clef', VKEY = 'solfege.v1.voices', HFKEY = 'solfege.v1.histFilter';
   let S = null;            // session en cours
   let ctx = null, an = null, buf = null, stream = null, timer = null, clockTimer = null;
   let soundOn = true;
@@ -656,13 +674,13 @@ function makeWordStream(stableMs){
     return vModel;
   }
 
-  async function startWords(){
+  async function startWords(duo){
     wmedia = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true, channelCount:1}});
     const AC = window.AudioContext || window.webkitAudioContext;
     try{ wctx = new AC({sampleRate:16000}); }catch(e){ wctx = new AC(); }
     if(wctx.resume) await wctx.resume();
-    wrec = new vModel.KaldiRecognizer(wctx.sampleRate, WORD_GRAMMAR);
-    wstream = makeWordStream(STABLE_MS);
+    wrec = new vModel.KaldiRecognizer(wctx.sampleRate, duo ? PAIR_GRAMMAR : WORD_GRAMMAR);
+    wstream = duo ? makeWordStream(250, 2) : makeWordStream(STABLE_MS);
     wrec.on('partialresult', m => {
       if(!S || S.mode !== 'words') return;
       const words = wstream.partial(tokenize(m.result && m.result.partial), performance.now());
@@ -706,7 +724,8 @@ function makeWordStream(stableMs){
     const st = tokenStep(w);
     if(st === null){ notUnderstood(); return; }
     // Pas plus de mots en attente que de notes affichées et pas encore jouées (sinon c'est deviner, pas lire)
-    if(S.wq.length >= S.look - (S.locked ? 1 : 0)) return;
+    const room = S.duo ? 2*S.queue.length - S.part - (S.locked ? 2 : 0) : S.look - (S.locked ? 1 : 0);
+    if(S.wq.length >= room) return;
     S.wq.push(st);
     drainWords();
   }
@@ -716,9 +735,9 @@ function makeWordStream(stableMs){
     S.draining = true;
     try{
       while(S && !S.locked && S.wq.length){
-        const st = S.wq.shift(), ok = st === stepOf(S.cur.d);
+        const st = S.wq.shift(), ok = st === stepOf(curNote().d);
         flashKey(st, ok);
-        if(ok){ success(); continue; }
+        if(ok){ if(S.duo && S.part === 0) partOk(); else success(); continue; }
         wrong(st);                                // erreur de lecture : comptée sur la note courante
         S.wq.length = 0; S.wIgnore = true;         // file vidée, on attend un court silence
         if(wstream) wstream.skip();
@@ -807,28 +826,67 @@ function makeWordStream(stableMs){
   }
 
   // Dessin d'une note centrée en x = 0 (le groupe est ensuite translaté)
-  function noteSvg(note){
-    const cx = 0, cy = yOf(note.d);
+  // stem : 'up' / 'down' pour forcer le sens de la queue (Deux mains : fa en bas, sol en haut) ; dx : décalage (unisson)
+  function noteSvg(note, stem, dx){
+    const cx = dx || 0, cy = yOf(note.d);
     const mid = note.clef === 'sol' ? 6 : -6;
+    const up = stem ? stem === 'up' : note.d < mid;
     let s = '';
     ledgers(note.d).forEach(e => {
       s += `<line class="led" x1="${cx-16}" x2="${cx+16}" y1="${yOf(e)}" y2="${yOf(e)}"/>`;
     });
-    if(note.d < mid) s += `<line class="stem" x1="${cx+8}" x2="${cx+8}" y1="${cy}" y2="${cy-49}"/>`;
-    else s += `<line class="stem" x1="${cx-8}" x2="${cx-8}" y1="${cy}" y2="${cy+49}"/>`;
+    // queue raccourcie près des bords pour rester dans la portée affichée
+    if(up) s += `<line class="stem" x1="${cx+8}" x2="${cx+8}" y1="${cy}" y2="${Math.max(cy-49, 3)}"/>`;
+    else s += `<line class="stem" x1="${cx-8}" x2="${cx-8}" y1="${cy}" y2="${Math.min(cy+49, 233)}"/>`;
     s += `<ellipse class="nt" cx="${cx}" cy="${cy}" rx="8.8" ry="6.4" transform="rotate(-20 ${cx} ${cy})"/>`;
     return s;
   }
 
   /* ---------- File de notes (1 en mode classique, 2 à 4 en anticipation) ---------- */
   function placeEl(el, x){ el.style.transform = `translate(${x}px,0px)`; }
-  function setCls(q, cls){ q.el.setAttribute('class', 'nw' + (q.note.review ? ' gold' : '') + (q === S.queue[0] ? ' cur' : '') + (cls ? ' ' + cls : '')); }
+  function setCls(q, cls){
+    q.el.setAttribute('class', 'nw' + (q.note.review ? ' gold' : '') + (q === S.queue[0] ? ' cur' : '') + (cls ? ' ' + cls : ''));
+    if(q.note.duo) paintPair(q, cls);
+  }
+  // Deux mains : état de chaque moitié du couple (fa = première, sol = seconde)
+  function paintPair(q, cls){
+    const cur = S && q === S.queue[0], part = cur ? S.part : 0;
+    const pf = q.el.querySelector('.pf'), ps = q.el.querySelector('.ps');
+    if(!pf || !ps) return;
+    const g = n => n.review ? ' gold' : '';
+    let cf = '', cs = '';
+    if(cls === 'ok'){ cf = ' ok'; cs = ' ok'; }
+    else if(cur){
+      if(part === 0){ cs = ' swait'; if(cls === 'bad') cf = ' bad'; }
+      else { cf = ' ok'; if(cls === 'bad') cs = ' bad'; }
+    }
+    pf.setAttribute('class', 'pf' + g(q.note.fa) + cf);
+    ps.setAttribute('class', 'ps' + g(q.note.sol) + cs);
+  }
+  function makePair(){
+    // Révision : une note de la mémoire prend la place de sa clé, l'autre est tirée au hasard
+    let fa = null, sol = null;
+    if(S.plan.has(S.issued)){
+      const r = pickReview(S.mem, -1);
+      if(r){ if(r.clef === 'fa') fa = r; else sol = r; }
+    }
+    fa = fa || pickNote(-1, null, S.pos, 'fa');
+    sol = sol || pickNote(-1, null, S.pos, 'sol');
+    return {duo:true, fa, sol};
+  }
   function pushNote(){
-    const last = S.queue.length ? S.queue[S.queue.length-1].note : S.prevNote;
-    const prevStep = last ? stepOf(last.d) : -1;
-    const note = (S.plan.has(S.issued) && pickReview(S.mem, prevStep)) || pickNote(prevStep, null, S.pos, S.clef);
+    let note;
+    if(S.duo) note = makePair();
+    else {
+      const last = S.queue.length ? S.queue[S.queue.length-1].note : S.prevNote;
+      const prevStep = last ? stepOf(last.d) : -1;
+      note = (S.plan.has(S.issued) && pickReview(S.mem, prevStep)) || pickNote(prevStep, null, S.pos, S.clef);
+    }
     const el = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-    el.innerHTML = noteSvg(note);
+    if(note.duo){
+      const uni = note.fa.d === note.sol.d;            // Do3 dans les deux clés : têtes décalées comme un unisson
+      el.innerHTML = `<g class="pf">${noteSvg(note.fa, 'down', uni ? -18 : 0)}</g><g class="ps">${noteSvg(note.sol, 'up')}</g>`;
+    } else el.innerHTML = noteSvg(note);
     const q = {note, el};
     S.queue.push(q); S.issued++;
     const gold = note.review ? ' gold' : '';
@@ -839,6 +897,7 @@ function makeWordStream(stableMs){
       placeEl(el, posX(S.look, S.look));
       el.getBoundingClientRect();                     // force la position de départ avant l'animation
     }
+    if(note.duo) paintPair(q, '');
     return q;
   }
   function layoutQueue(){
@@ -846,6 +905,7 @@ function makeWordStream(stableMs){
       placeEl(q.el, posX(i, S.look));
       if(q.el.classList.contains('enter')) q.el.classList.remove('enter');
       if(i === 0) q.el.classList.add('cur');
+      if(q.note.duo) paintPair(q, q.el.classList.contains('ok') ? 'ok' : '');
     });
   }
   function fillQueue(){
@@ -920,66 +980,98 @@ function makeWordStream(stableMs){
   /* ---------- Déroulement ---------- */
   function showHeard(txt, kind){
     const h = $('heard');
-    if(!txt){ h.innerHTML = S && S.mode === 'words' ? '🗣 Dis le nom des notes…' : S && S.mic ? '🎤 Chante le nom de la note…' : 'Appuie sur le bon bouton'; return; }
+    if(!txt){ h.innerHTML = S && S.mode === 'words' ? (S.duo ? '🗣 Dis les couples : fa puis sol…' : '🗣 Dis le nom des notes…') : S && S.mic ? '🎤 Chante le nom de la note…' : 'Appuie sur le bon bouton'; return; }
     h.innerHTML = `<span class="pill ${kind||''}">${txt}</span>`;
   }
 
   // La première note de la file devient la note à trouver
+  // Note attendue maintenant (Deux mains : la note de fa, puis celle de sol)
+  const curNote = () => S.duo ? (S.part === 0 ? S.cur.fa : S.cur.sol) : S.cur;
+  const doneCount = () => S.duo ? S.pairs.length : S.res.length;
   function startCurrent(clearHeard){
     S.cur = S.queue[0].note;
     S.curErrors = 0; S.t0 = performance.now();
+    S.part = 0; S.partErr = [0, 0]; S.tFa = 0;
+    if(S.duo) paintPair(S.queue[0], '');
     S.locked = false; S.cand = null; S.candN = 0; S.latch = null;
     S.armed = (S.lastOk === null);          // si on vient de réussir, attendre que la voix change ou s'arrête
-    $('cnt').textContent = S.res.length + 1;
-    $('bar').style.width = (S.res.length / S.n * 100) + '%';
+    $('cnt').textContent = doneCount() + 1;
+    $('bar').style.width = (doneCount() / S.n * 100) + '%';
     if(clearHeard && !S.wIgnore) showHeard('');
     if(S.mode === 'words' && S.wq.length) drainWords();   // mots dits pendant l'attente
   }
   function newNote(){ shiftQueue(); startCurrent(true); }
 
+  // Deux mains : la note de fa est juste, on attend celle de sol
+  function partOk(){
+    const n = S.cur.fa;
+    S.part = 1; S.tFa = performance.now();
+    if(S.mode !== 'words') playPiano(midiOf(n.d));
+    paintPair(S.queue[0], '');
+    showHeard(NAMES[stepOf(n.d)] + ' · …', 'good');
+  }
   function success(){
     if(S.locked) return;
     S.locked = true;
-    const step = stepOf(S.cur.d);
-    S.res.push({d:S.cur.d, clef:S.cur.clef, errors:S.curErrors, ms:performance.now()-S.t0, review:!!S.cur.review});
+    let step, corrected;
+    if(S.duo){
+      const now = performance.now(), pr = S.cur;
+      step = stepOf(pr.sol.d);
+      S.res.push({d:pr.fa.d, clef:'fa', errors:S.partErr[0], ms:S.tFa - S.t0, review:!!pr.fa.review});
+      S.res.push({d:pr.sol.d, clef:'sol', errors:S.partErr[1], ms:now - S.tFa, review:!!pr.sol.review});
+      S.pairs.push({errors:S.curErrors, ms:now - S.t0, intra:now - S.tFa});
+      corrected = (pr.fa.review && !S.partErr[0]) || (pr.sol.review && !S.partErr[1]);
+    } else {
+      step = stepOf(S.cur.d);
+      S.res.push({d:S.cur.d, clef:S.cur.clef, errors:S.curErrors, ms:performance.now()-S.t0, review:!!S.cur.review});
+      corrected = S.cur.review && S.curErrors === 0;   // note ratée la fois d'avant, trouvée du premier coup
+    }
     S.lastOk = S.mic ? step : null;
     const wait = soundOn ? 350 : 200;            // son coupé = mode rapide : la note verte reste 0,2 s seulement
     const ahead = S.look > 1;
     // le micro ignore le piano ; en anticipation on raccourcit (la note jouée porte le nom déjà validé)
     S.muteUntil = soundOn ? performance.now() + (ahead ? 450 : 700) : 0;
     if(!soundOn) S.fastN++;
-    const corrected = S.cur.review && S.curErrors === 0;   // note ratée la fois d'avant, trouvée du premier coup
-    if(corrected) playBell(); else if(S.mode !== 'words') playPiano(midiOf(S.cur.d));   // mots parlés : pas de piano
+    if(corrected) playBell(); else if(S.mode !== 'words') playPiano(midiOf(curNote().d));   // mots parlés : pas de piano
     setCls(S.queue[0], 'ok');
     showHeard(corrected ? '✨ ' + NAMES[step] : NAMES[step], corrected ? 'magic' : 'good');
-    $('okc').textContent = S.res.filter(r => r.errors===0).length;
+    $('okc').textContent = S.duo ? S.pairs.filter(x => x.errors === 0).length : S.res.filter(r => r.errors===0).length;
     if(ahead){                                   // anticipation : aucune attente, la note suivante est active tout de suite
-      if(S.res.length >= S.n){ setTimeout(() => { if(S) finish(); }, 250); return; }
+      if(doneCount() >= S.n){ setTimeout(() => { if(S) finish(); }, 250); return; }
       shiftQueue(); startCurrent(false);
       return;
     }
     setTimeout(() => {
       if(!S) return;
-      if(S.res.length >= S.n) return finish();
+      if(doneCount() >= S.n) return finish();
       newNote();
     }, wait);
   }
 
   function wrong(stepHeard){
+    let inverted = false;
+    if(S.duo){
+      S.partErr[S.part]++;
+      const sf = stepOf(S.cur.fa.d), ss = stepOf(S.cur.sol.d);
+      inverted = S.part === 0 && stepHeard === ss && ss !== sf;   // note de sol dite en premier
+      if(inverted) S.inv++;
+    }
     S.curErrors++; S.totalErr++;
     S.muteUntil = soundOn ? performance.now() + 350 : 0;   // le micro ignore le petit son d'erreur
     $('errc').textContent = S.totalErr;
     playWrong();
     const q = S.queue[0];
     setCls(q, 'bad');
-    showHeard(NAMES[stepHeard], 'wrong');
+    showHeard(inverted ? 'Inversé : fa d\'abord' : NAMES[stepHeard], 'wrong');
+    if(S.duo){ S.part = 0; S.tFa = 0; }            // le couple recommence par la note de fa
     if(navigator.vibrate) try{ navigator.vibrate(50); }catch(e){}
     setTimeout(() => { if(S && S.queue[0] === q && q.el.classList.contains('bad')) setCls(q, ''); }, soundOn ? 450 : 200);
   }
 
   function answer(step){            // réponse par bouton
     if(!S || S.locked) return;
-    if(step === stepOf(S.cur.d)) success(); else wrong(step);
+    if(step === stepOf(curNote().d)){ if(S.duo && S.part === 0) partOk(); else success(); }
+    else wrong(step);
   }
 
   function tick(){
@@ -1050,7 +1142,7 @@ function makeWordStream(stableMs){
       const secs = recent.map(g => Math.round(g.avg/100)/10);
       const best = Math.max(...H.map(g => g.pct));
       const rows = recent.slice().reverse().map(g => {
-        const mode = (g.clef === 'sol' || g.clef === 'fa' ? clefIcon(g.clef) : '')
+        const mode = (g.duo ? '🎹' : '') + (g.clef === 'sol' || g.clef === 'fa' ? clefIcon(g.clef) : '')
           + (g.pos === 'lines' ? '≡' : g.pos === 'spaces' ? '◌' : '')
           + ((g.look||1) > 1 ? '👁' + g.look : '') + (g.fast ? '⚡' : '') + (g.ans === 'words' ? '🗣' : '')
           + (g.ruler && g.ruler !== 'off' ? '📏' : '');
@@ -1062,7 +1154,7 @@ function makeWordStream(stableMs){
       ${spark(pcts, 0, 100, ' %', '#3b5bdb')}
       <div class="charttitle">Temps moyen par note (plus bas = mieux)</div>
       ${spark(secs, 0, Math.max(...secs)*1.2 || 1, ' s', '#1a9b4b')}
-      <div class="mute" style="font-size:12px;margin-top:8px">${clefIcon('sol')}${clefIcon('fa')} une seule clé · ≡ lignes · ◌ interlignes · 👁 anticipation · ⚡ son coupé · 🗣 mots parlés · 📏 règle</div>
+      <div class="mute" style="font-size:12px;margin-top:8px">${clefIcon('sol')}${clefIcon('fa')} une seule clé · 🎹 deux mains · ≡ lignes · ◌ interlignes · 👁 anticipation · ⚡ son coupé · 🗣 mots parlés · 📏 règle</div>
       <div class="tw"><table class="ht"><tr><th>Date</th><th>Mode</th><th class="n">Notes</th><th class="n">Score</th><th class="n">Durée</th><th class="n">Moy.</th></tr>${rows}</table></div>`;
     }
     el.innerHTML = `<div class="hhead"><h2>Mes progrès</h2>${filters}</div>${body}
@@ -1089,6 +1181,7 @@ function makeWordStream(stableMs){
     const look = S.look || 1;
     const ans = S.mode || 'sing', wMiss = S.wMiss || 0, pos = S.pos || 'all', ruler = S.ruler || 'off', clef = S.clef || 'both';
     const rp = S.rp || 0, memBefore = S.mem || [];
+    const duo = !!S.duo, pairs = S.pairs || [], inv = S.inv || 0;
     S = null;
     stopAudio();
     releaseAwake();
@@ -1100,14 +1193,21 @@ function makeWordStream(stableMs){
       $('again').onclick = back;
       return;
     }
-    const p = pct(st.first, st.n);
+    // Unité de score : la note, ou le couple en Deux mains
+    const U = duo
+      ? {n:pairs.length, first:pairs.filter(x => !x.errors).length, errs:pairs.reduce((a,x) => a + x.errors, 0),
+         avgMs:pairs.length ? pairs.reduce((a,x) => a + x.ms, 0)/pairs.length : 0,
+         intra:pairs.length ? pairs.reduce((a,x) => a + x.intra, 0)/pairs.length : 0}
+      : {n:st.n, first:st.first, errs:st.errs, avgMs:st.avgMs};
+    const unit = duo ? 'couple' : 'note';
+    const p = pct(U.first, U.n);
     const hist = loadHist();
-    const sameMode = hist.filter(g => !!g.fast === fast && (g.look||1) === look && (g.ans === 'words') === (ans === 'words') && (g.pos || 'all') === pos && (g.clef || 'both') === clef);   // même mode : son/rapide et nombre de notes visibles
+    const sameMode = hist.filter(g => !!g.fast === fast && (g.look||1) === look && (g.ans === 'words') === (ans === 'words') && (g.pos || 'all') === pos && (g.clef || 'both') === clef && !!g.duo === duo);   // même mode : son/rapide et nombre de notes visibles
     const prev = sameMode.length ? sameMode[sameMode.length-1] : null;
     const bestBefore = sameMode.length ? Math.max(...sameMode.map(g => g.pct)) : -1;
-    const modeTxt = (clef === 'sol' ? ' en clé de sol' : clef === 'fa' ? ' en clé de fa' : '') + (pos === 'lines' ? ' sur les lignes' : pos === 'spaces' ? ' sur les interlignes' : '') + (ans === 'words' ? ' aux mots parlés' : '') + (fast ? ' en mode rapide' : '') + (look > 1 ? ` en anticipation (${look} notes)` : '');
+    const modeTxt = (duo ? ' à deux mains' : '') + (clef === 'sol' ? ' en clé de sol' : clef === 'fa' ? ' en clé de fa' : '') + (pos === 'lines' ? ' sur les lignes' : pos === 'spaces' ? ' sur les interlignes' : '') + (ans === 'words' ? ' aux mots parlés' : '') + (fast ? ' en mode rapide' : '') + (look > 1 ? ` en anticipation (${look} notes)` : '');
     let saved = false;
-    if(st.n >= 5){ hist.push({t:Date.now(), n:st.n, first:st.first, errs:st.errs, ms:Math.round(elapsed), avg:Math.round(st.avgMs), pct:p, fast, look, ans, wMiss, pos, ruler, clef, rp, rvN:st.byKind[0].n, rvFirst:st.byKind[0].first}); saved = saveHist(hist); }
+    if(U.n >= 5){ hist.push({t:Date.now(), n:U.n, first:U.first, errs:U.errs, ms:Math.round(elapsed), avg:Math.round(U.avgMs), pct:p, duo, inv, intra:duo ? Math.round(U.intra) : undefined, fast, look, ans, wMiss, pos, ruler, clef, rp, rvN:st.byKind[0].n, rvFirst:st.byKind[0].first}); saved = saveHist(hist); }
     // mémoire des notes ratées (mise à jour même si l'option est désactivée)
     const upd = updateMemory(memBefore, res);
     saveMem(upd.mem);
@@ -1131,11 +1231,11 @@ function makeWordStream(stableMs){
 
     const verdict = p>=95 ? 'Impeccable !' : p>=80 ? 'Très bien !' : p>=60 ? 'Bon début, ça se travaille.' : 'On y retourne, ça viendra.';
     let delta = '';
-    if(st.n >= 5 && prev){
-      const dp = p - prev.pct, dt = (st.avgMs - prev.avg)/1000;
+    if(U.n >= 5 && prev){
+      const dp = p - prev.pct, dt = (U.avgMs - prev.avg)/1000;
       delta += `<div class="delta">Score : <span class="${dp>=0?'up':'down'}">${dp>=0?'+':''}${dp} pt${Math.abs(dp)>1?'s':''}</span> par rapport à la partie précédente${modeTxt}${p>bestBefore?' · <span class="up">nouveau record !</span>':''}</div>`;
-      delta += `<div class="delta">Vitesse : <span class="${dt<=0?'up':'down'}">${dt<=0?'−':'+'}${Math.abs(dt).toFixed(1)} s</span> par note</div>`;
-    } else if(st.n >= 5){
+      delta += `<div class="delta">Vitesse : <span class="${dt<=0?'up':'down'}">${dt<=0?'−':'+'}${Math.abs(dt).toFixed(1)} s</span> par ${unit}</div>`;
+    } else if(U.n >= 5){
       delta = `<div class="delta">Première partie${modeTxt} enregistrée : elle servira de point de départ.</div>`;
     }
     const nameRows = st.byName.filter(x => x.n).map(x => {
@@ -1150,19 +1250,21 @@ function makeWordStream(stableMs){
     const worst = st.byName.filter(x => x.n && x.errs).sort((a,b) => b.errs-a.errs).slice(0,3).map(x => NAMES[x.key]);
     $('end').innerHTML = `
       <div class="card">
-        <div class="mute">Score (réussies du premier coup)</div>
-        <div class="score">${st.first}<small> / ${st.n}</small></div>
+        <div class="mute">Score (${duo ? 'couples réussis' : 'réussies'} du premier coup)</div>
+        <div class="score">${U.first}<small> / ${U.n}</small></div>
         <div><b>${p} %</b> · ${verdict}</div>
         ${delta}
         ${ans === 'words' ? `<div class="delta">🗣 Mots non compris : <b>${wMiss}</b> <span class="mute">(non comptés comme erreurs)</span></div>` : ''}
         <div class="grid2">
           <div class="kpi"><b>${fmtTime(elapsed)}</b><span>temps total</span></div>
-          <div class="kpi"><b>${(st.avgMs/1000).toFixed(1)} s</b><span>temps moyen par note</span></div>
-          <div class="kpi"><b>${st.errs}</b><span>erreurs au total</span></div>
+          <div class="kpi"><b>${(U.avgMs/1000).toFixed(1)} s</b><span>temps moyen par ${unit}</span></div>
+          <div class="kpi"><b>${U.errs}</b><span>erreurs au total</span></div>
+          ${duo ? `<div class="kpi"><b>≈ ${(U.intra/1000).toFixed(2)} s</b><span>délai fa → sol dans un couple</span></div>
+          <div class="kpi"><b>${inv}</b><span>inversions (sol dit avant fa)</span></div>` : ''}
           <div class="kpi"><b>${hist.length}</b><span>parties enregistrées</span></div>
         </div>
-        ${st.n >= 5 && !saved ? '<p class="err">Impossible d\'enregistrer cette partie : le stockage du navigateur est bloqué.</p>' : ''}
-        ${st.n < 5 ? '<p class="mute">Partie trop courte (moins de 5 notes) : elle n\'est pas enregistrée dans l\'historique.</p>' : ''}
+        ${U.n >= 5 && !saved ? '<p class="err">Impossible d\'enregistrer cette partie : le stockage du navigateur est bloqué.</p>' : ''}
+        ${U.n < 5 ? `<p class="mute">Partie trop courte (moins de 5 ${unit}s) : elle n'est pas enregistrée dans l'historique.</p>` : ''}
         ${worst.length ? `<p class="err">À revoir en priorité : ${worst.join(', ')}</p>` : '<p>Aucune erreur, bravo !</p>'}
         ${revHtml}
         <h2>Par nom de note</h2>
@@ -1181,9 +1283,11 @@ function makeWordStream(stableMs){
     const look = Math.min(4, Math.max(1, parseInt($('look').value, 10) || 1));
     const rp = Math.max(0, Math.min(50, parseInt($('review').value, 10) || 0));
     const pos = $('pos').value, ruler = $('ruler').value;
-    const clef = $('clef').value;
+    const duo = $('voices').value === 'duo';
+    const clef = duo ? 'both' : $('clef').value;
     const mem = loadMem().filter(m => posOk(m.d, pos) && clefOk(m.clef, clef));   // révision : seulement ce qui est travaillé
     let mode = $('answer').value;
+    if(duo && mode === 'sing') mode = 'buttons';     // Deux mains : pas de voix chantée
     $('startMsg').textContent = '';
     unlockAudio();                 // doit être appelé directement dans le geste de l'utilisateur
     let mic = false;
@@ -1201,7 +1305,7 @@ function makeWordStream(stableMs){
         if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('micro indisponible : ouvre la page en https.');
         if(!vModel) $('startMsg').textContent = 'Chargement du modèle de reconnaissance…';
         await loadVoskModel(sec => { $('startMsg').textContent = `Chargement du modèle de reconnaissance… ${sec} s (la première fois peut prendre une minute)`; });
-        await startWords();
+        await startWords(duo);
         $('startMsg').textContent = '';
       }catch(e){
         stopWords();
@@ -1211,10 +1315,10 @@ function makeWordStream(stableMs){
       $('go').disabled = false;
     }
     try{ localStorage.setItem(AKEY, $('answer').value); }catch(e){}
-    S = {n, mic, mode, wq:[], wIgnore:false, wMiss:0, draining:false, res:[], cur:null, totalErr:0, lastOk:null, locked:false, muteUntil:0, fastN:0, elapsed:0, lastTick:performance.now(),
+    S = {n, mic, mode, duo, pairs:[], part:0, partErr:[0,0], inv:0, tFa:0, wq:[], wIgnore:false, wMiss:0, draining:false, res:[], cur:null, totalErr:0, lastOk:null, locked:false, muteUntil:0, fastN:0, elapsed:0, lastTick:performance.now(),
          look, queue:[], issued:0, prevNote:null, started:false,
          rp, mem, pos, ruler, clef, plan: rp ? makePlan(n, rp, mem.length) : new Set()};
-    try{ localStorage.setItem(PKEY, pos); localStorage.setItem(RUKEY, ruler); localStorage.setItem(CKEY, clef); }catch(e){}
+    try{ localStorage.setItem(PKEY, pos); localStorage.setItem(RUKEY, ruler); if(!duo) localStorage.setItem(CKEY, clef); }catch(e){}
     try{ localStorage.setItem(RPKEY, String(rp)); }catch(e){}
     try{ localStorage.setItem(LKEY, String(look)); }catch(e){}
     drawStaticStaff(look, ruler, pos, clef);
@@ -1260,6 +1364,18 @@ function makeWordStream(stableMs){
   $('ruler').onchange = () => { try{ localStorage.setItem(RUKEY, $('ruler').value); }catch(e){} paintRuler(); };
   try{ const v = localStorage.getItem(CKEY); if(['both','sol','fa'].includes(v)) $('clef').value = v; }catch(e){}
   $('clef').onchange = () => { try{ localStorage.setItem(CKEY, $('clef').value); }catch(e){} };
+  try{ const v = localStorage.getItem(VKEY); if(v === 'one' || v === 'duo') $('voices').value = v; }catch(e){}
+  const paintVoices = () => {
+    const duo = $('voices').value === 'duo';
+    $('duoHint').hidden = !duo;
+    $('clef').disabled = duo;
+    const sing = $('answer').querySelector('option[value="sing"]');
+    sing.disabled = duo;
+    sing.textContent = duo ? 'Voix chantée (pas en Deux mains)' : 'Voix chantée (hauteur)';
+    if(duo && $('answer').value === 'sing') $('answer').value = 'buttons';
+  };
+  $('voices').onchange = () => { try{ localStorage.setItem(VKEY, $('voices').value); }catch(e){} paintVoices(); };
+  paintVoices();
   $('pos').onchange = () => { try{ localStorage.setItem(PKEY, $('pos').value); }catch(e){} };
   paintRuler();
   $('keys').addEventListener('click', e => { const b = e.target.closest('button'); if(b) answer(+b.dataset.s); });

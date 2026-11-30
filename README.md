@@ -20,6 +20,7 @@ Que tu débutes et confondes encore le Fa et le La en clé de fa, ou que tu lise
 
 - **Sur la grande portée, comme au piano** : clé de sol et clé de fa, avec les lignes supplémentaires au-dessus, au-dessous et autour du Do central (du Do1 au Do5).
 - **Tu réponds comme tu veux** : avec des boutons, en **chantant** la note, ou simplement en **disant son nom** (« do, ré, mi… »).
+- **Une note ou deux mains** : lis une note à la fois, ou un couple clé de fa + clé de sol, comme au piano.
 - **Elle s'adapte à ton niveau** : règle d'aide pour débuter, une seule clé, lignes ou interlignes seulement, puis anticipation jusqu'à 4 notes à l'avance pour les plus rapides.
 - **Elle retient tes erreurs** et te les repropose à la partie suivante, jusqu'à ce qu'elles soient corrigées.
 - **Tu vois tes progrès** : score, temps par note, courbes et historique.
@@ -86,6 +87,20 @@ Dis simplement le nom des notes, à la suite, sans attendre : « si… sol… fa
   <img src="docs/screenshots/06-mots-parles.png" width="280" alt="Mots parlés : la touche comprise clignote en vert">
 </p>
 
+### Deux mains 🎹 : lire la clé de fa et la clé de sol en même temps
+
+À chaque étape, **deux notes alignées** : une en clé de fa, une en clé de sol, comme ce que jouent tes deux mains. Lis toujours **la note de fa d'abord, puis celle de sol** (« do sol… mi la… »). La note à dire est en noir, l'autre attend en gris, et la note de fa passe au vert dès qu'elle est juste.
+
+- Une erreur sur l'une des deux notes et **le couple recommence**, pour garder l'automatisme du couple.
+- Si tu dis la note de sol avant celle de fa, l'appli te l'indique : « **Inversé : fa d'abord** ». C'est l'erreur la plus fréquente au début, et le bilan compte tes inversions.
+- Avec les **mots parlés**, enchaîne les couples sans pause : la reconnaissance utilise un vocabulaire de couples (« do sol », « la la »…), le plus fiable aux tests, notamment pour les doublons comme « do do ».
+- Le bilan donne le score en couples, le temps par couple et le délai entre tes deux notes.
+- Tous les intervalles sont possibles, et le Do central peut tomber sur l'une ou l'autre clé.
+
+<p align="center">
+  <img src="docs/screenshots/12-deux-mains.png" width="280" alt="Deux mains : la note de fa validée en vert, la note de sol à dire">
+</p>
+
 ### Le mode rapide ⚡
 
 Coupe le son avec le haut-parleur 🔇 : la note suivante arrive alors 0,2 s après la bonne réponse. Pour ceux qui chassent les secondes.
@@ -125,11 +140,12 @@ L'écran d'accueil garde l'historique avec deux courbes (ton score qui monte, to
 | Réglage | Choix |
 |---|---|
 | Nombre de notes | 10, 25, 50 ou 100 |
+| Notes | une note à la fois, ou Deux mains 🎹 (un couple fa + sol) |
 | Notes visibles | 1 (classique) à 4 (anticipation) |
-| Clé | sol et fa (grande portée), clé de sol seulement, clé de fa seulement |
+| Clé | sol et fa (grande portée), clé de sol seulement, clé de fa seulement (sans objet en Deux mains) |
 | Notes à lire | lignes et interlignes, lignes seulement, interlignes seulement |
 | Règle des tierces | masquée, à gauche, à droite |
-| Réponse | boutons seulement, voix chantée (hauteur), mots parlés |
+| Réponse | boutons seulement, voix chantée (hauteur, pas en Deux mains), mots parlés |
 | Clavier | ligne (Do à Si) ou étoile (Do au centre) |
 | Révision des notes ratées | désactivée, 10, 20, 30 ou 50 % |
 | Son | 🔊 piano, ou 🔇 mode rapide |

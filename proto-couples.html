@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proto – couples de notes parlés (Vosk)</title>
+<style>
+  :root{--ink:#1c1c1e;--mute:#6b6b70;--bg:#f6f4ee;--line:#e4e0d5;--acc:#3b5bdb;--ok:#1a9b4b;--bad:#d6332f;--warn:#c27c00}
+  *{box-sizing:border-box}
+  html{overflow-x:hidden}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+  .wrap{max-width:560px;margin:0 auto;padding:14px}
+  h1{font-size:19px;margin:4px 0 2px}
+  h2{font-size:15px;margin:16px 0 6px}
+  .mute{color:var(--mute);font-size:13px;line-height:1.4}
+  button,select{font:inherit}
+  button{cursor:pointer;touch-action:manipulation}
+  .row{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:8px;font-size:14px}
+  select{padding:7px 9px;border-radius:10px;border:1px solid var(--line);background:#fff;max-width:64%;min-width:0}
+  .row label{flex:none}
+  .btns{display:flex;gap:8px;margin-top:12px}
+  .btns button{flex:1;padding:12px;border:0;border-radius:12px;font-size:16px;font-weight:600}
+  .go{background:var(--acc);color:#fff}
+  .alt{background:#fff;border:1px solid var(--line)!important}
+  .status{margin-top:8px;font-size:14px;min-height:20px}
+  .err{color:var(--bad)}
+  .series{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .pair{display:flex;gap:2px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:5px 7px;font-size:17px;font-weight:700}
+  .pair span{min-width:30px;text-align:center;border-radius:6px;padding:1px 2px}
+  .pair span.fa{color:#6a4c00}
+  .pair .sep{min-width:auto;color:#bbb;font-weight:400}
+  .pair span.cur{outline:2px solid var(--acc);outline-offset:1px}
+  .pair span.ok{background:#d8f2e1;color:#0e6b33}
+  .pair span.bad{background:#fbdcda;color:#9b1c18}
+  .dup{border-color:#e7c46a;background:#fffaf0}
+  .pair span.miss{background:#eee;color:#999;text-decoration:line-through}
+  tr.diag td{white-space:pre-wrap;font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:#555;background:#faf9f5;border-bottom:2px solid var(--line);word-break:break-word}
+  .copy{margin-top:8px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:14px}
+  .level{height:7px;background:#e8e5dc;border-radius:5px;overflow:hidden;margin-top:10px}
+  .level i{display:block;height:100%;width:0;background:var(--acc)}
+  .raw{font-family:ui-monospace,Menlo,monospace;font-size:13px;min-height:20px;margin-top:8px;color:var(--mute);word-break:break-word}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:12px}
+  .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .kpi{background:#f4f2ea;border-radius:10px;padding:8px 10px}
+  .kpi b{display:block;font-size:19px}
+  .kpi span{font-size:12px;color:var(--mute)}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  td,th{padding:5px 4px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+  th{color:var(--mute);font-weight:600;font-size:12px}
+  td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+  .tw{overflow-x:auto}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Proto : couples de notes parlés (Vosk)</h1>
+  <p class="mute">Lis la série d'une traite, couple après couple : la note de <b style="color:#6a4c00">fa</b> puis la note de <b>sol</b>, par exemple « do sol · sol si · la la… ». Pas besoin de pause. Compare ensuite les deux vocabulaires sur plusieurs séries.</p>
+
+  <div class="row"><label for="gram">Vocabulaire</label>
+    <select id="gram">
+      <option value="strict">7 notes strictes (do ré mi fa sol la si)</option>
+      <option value="compound" selected>7 notes + mots composés (fado, dodo…)</option>
+      <option value="pairs">Couples en expressions (« do sol »…)</option>
+      <option value="words">Ancien : 7 notes + homophones</option>
+      <option value="free">Texte libre (diagnostic)</option>
+    </select></div>
+  <div class="row"><label for="stab">Valider un mot quand</label>
+    <select id="stab">
+      <option value="1">1 mot suit (actuel)</option>
+      <option value="2" selected>2 mots suivent</option>
+    </select></div>
+  <div class="row"><label for="len">Couples par série</label>
+    <select id="len"><option>8</option><option selected>12</option><option>20</option></select></div>
+
+  <div class="btns">
+    <button class="go" id="listen">Démarrer l'écoute</button>
+    <button class="alt" id="newser">Nouvelle série</button>
+  </div>
+  <div class="status" id="status"></div>
+  <div class="level"><i id="lvl"></i></div>
+
+  <div class="series" id="series"></div>
+  <div class="raw" id="raw"></div>
+
+  <div class="card" id="result" hidden></div>
+
+  <h2>Comparatif des séries</h2>
+  <div class="tw"><table><thead><tr><th>#</th><th>Vocabulaire</th><th class="n">Justes</th><th class="n">Manquants<br>(dont doublons)</th><th class="n">En trop</th><th class="n">Faux</th><th class="n">Corr. Vosk</th><th class="n">Délai interne</th></tr></thead><tbody id="runs"></tbody></table></div>
+  <div id="copyWrap" hidden><button class="copy" id="copy">📋 Copier tous les diagnostics</button> <span class="mute" id="copyMsg"></span>
+    <textarea id="copyBox" readonly style="width:100%;height:120px;margin-top:6px;font-family:ui-monospace,Menlo,monospace;font-size:11px" hidden></textarea></div>
+  <p class="mute">« Manquants dont doublons » : notes répétées (« do do ») que Vosk a fusionnées en une seule. Délai interne : temps entre la note de fa et la note de sol d'un même couple (début de mot à début de mot, mesuré par Vosk).</p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/vosk-browser@0.0.8/dist/vosk.js"></script>
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  // Le modèle est à côté de cette page (racine du dépôt). Adresse complète : le worker Vosk résout depuis la racine du site.
+  const MODEL_URL = new URL('model.tar.gz', location.href).href;
+  const NAMES = ['Do','Ré','Mi','Fa','Sol','La','Si'];
+  const VARIANTS = {0:['do','dos','dot','dau'],1:['ré','re','rai','raie','rez','ray'],2:['mi','mie','mis','mit','mille'],3:['fa','far','fat'],4:['sol','sole','saule','solle'],5:['la','là','las','lat'],6:['si','scie','six','ci','sie']};
+  const TO = {}; Object.keys(VARIANTS).forEach(k => VARIANTS[k].forEach(w => TO[w] = +k));
+  // Vocabulaires à comparer
+  const STRICT = ['do','ré','mi','fa','sol','la','si'];
+  const SYL = [['sol',4],['do',0],['ré',1],['re',1],['mi',2],['fa',3],['la',5],['si',6]];   // syllabes pour redécouper un mot composé
+  // Mots composés de deux notes (dodo, fado, rémi…) : ceux absents du dictionnaire du modèle sont ignorés par Vosk
+  const COMPOUNDS = [];
+  ['do','ré','re','mi','fa','sol','la','si'].forEach(a => STRICT.forEach(b => COMPOUNDS.push(a + b)));
+  const G_STRICT = JSON.stringify([...STRICT, '[unk]']);
+  const G_COMPOUND = JSON.stringify([...STRICT, ...COMPOUNDS, '[unk]']);
+  const G_WORDS = JSON.stringify([...Object.keys(TO), '[unk]']);
+  const G_PAIRS = JSON.stringify([...STRICT.flatMap(a => STRICT.map(b => a + ' ' + b)), '[unk]']);
+  const GRAMMARS = {strict:G_STRICT, compound:G_COMPOUND, pairs:G_PAIRS, words:G_WORDS};
+  const tokenize = t => (t || '').toLowerCase().split(/[\s']+/).filter(Boolean);
+  // Un mot reconnu -> liste de notes : « fa » -> [3], « fado » -> [3,0], « sole » -> [4], « bonjour » -> null
+  function toNotes(w){
+    if(w in TO) return [TO[w]];
+    const out = []; let rest = w;
+    while(rest){
+      const hit = SYL.find(([sy]) => rest.startsWith(sy));
+      if(!hit) return null;
+      out.push(hit[1]); rest = rest.slice(hit[0].length);
+    }
+    return out.length ? out : null;
+  }
+
+  // Mots stables (même logique que l'appli) : tous sauf le dernier, le dernier après 200 ms sans changement, le reste au final
+  // follow : nombre de mots qui doivent suivre un mot pour le valider (le reste est validé après stableMs sans changement)
+  // onRevise(ancien, nouveau) : Vosk a corrigé un mot déjà validé
+  function makeWordStream(stableMs, follow, onRevise){
+    let seen = [], used = 0, changedAt = 0, taken = [];
+    const check = toks => { for(let i=0;i<Math.min(used, toks.length);i++) if(toks[i] !== taken[i] && !taken['r'+i]){ taken['r'+i] = 1; onRevise && onRevise(taken[i], toks[i]); } };
+    return {
+      partial(toks, now){
+        if(toks.length !== seen.length || toks.some((t,i) => t !== seen[i])){ check(toks); seen = toks.slice(); changedAt = now; }
+        const out = []; while(used < seen.length - follow){ taken[used] = seen[used]; out.push(seen[used++]); } return out;
+      },
+      tick(now){ const out = []; if(now - changedAt >= stableMs) while(used < seen.length){ taken[used] = seen[used]; out.push(seen[used++]); } return out; },
+      final(toks){ check(toks); const out = toks.slice(Math.min(used, toks.length)); seen = []; used = 0; taken = []; return out; }
+    };
+  }
+
+  // Alignement attendu / reconnu (distance d'édition) : justes, faux, manquants (dont doublons), en trop
+  function align(E, R){
+    const n = E.length, m = R.length, D = Array.from({length:n+1}, () => new Array(m+1).fill(0));
+    for(let i=0;i<=n;i++) D[i][0] = i; for(let j=0;j<=m;j++) D[0][j] = j;
+    for(let i=1;i<=n;i++) for(let j=1;j<=m;j++) D[i][j] = Math.min(D[i-1][j]+1, D[i][j-1]+1, D[i-1][j-1] + (E[i-1] === R[j-1] ? 0 : 1));
+    let i = n, j = m, ok = 0, sub = 0, del = 0, delDup = 0, ins = 0;
+    const status = new Array(n).fill('del');   // ok | sub | del (manquante)
+    const map = new Array(n).fill(-1);          // note attendue -> indice de la note reconnue correspondante
+    while(i > 0 || j > 0){
+      // à coût égal : juste, puis manquant (doublon fusionné), puis en trop, puis faux
+      if(i > 0 && j > 0 && E[i-1] === R[j-1] && D[i][j] === D[i-1][j-1]){ ok++; status[i-1] = 'ok'; map[i-1] = j-1; i--; j--; }
+      else if(i > 0 && D[i][j] === D[i-1][j] + 1){ del++; status[i-1] = 'del'; if((i > 1 && E[i-2] === E[i-1]) || (i < n && E[i] === E[i-1])) delDup++; i--; }
+      else if(j > 0 && D[i][j] === D[i][j-1] + 1){ ins++; j--; }
+      else { sub++; status[i-1] = 'sub'; i--; j--; }
+    }
+    return {ok, sub, del, delDup, ins, status, map};
+  }
+
+  let model = null, rec = null, ctx = null, node = null, media = null, ws = null;
+  let series = [], expected = [], heard = [], pos = 0, wordTimes = [], runNo = 0, listening = false, done = false;
+  let finals = [], lastPartial = '', diags = [], revisions = [], noteAt = [];
+
+  function status(t, cls){ $('status').innerHTML = cls ? `<span class="${cls}">${t}</span>` : t; }
+
+  function newSeries(){
+    const n = +$('len').value;
+    series = Array.from({length:n}, () => [Math.floor(Math.random()*7), Math.floor(Math.random()*7)]);
+    expected = series.flat(); heard = []; pos = 0; wordTimes = []; done = false; finals = []; lastPartial = ''; revisions = []; noteAt = [];
+    $('result').hidden = true; $('raw').textContent = '';
+    render();
+  }
+  function render(){
+    // Couleurs d'après l'alignement : une note perdue apparaît « manquante » sans fausser les suivantes
+    const st = heard.length ? align(expected.slice(0, Math.min(expected.length, lastAligned())), heard).status : [];
+    $('series').innerHTML = series.map((p,k) => {
+      const dupIn = p[0] === p[1], dupOut = k > 0 && series[k-1][1] === p[0];
+      const cell = (note, idx, cls) => { const s2 = st[idx]; return `<span class="${cls}${idx === pos && listening ? ' cur' : ''}${s2 === 'ok' ? ' ok' : s2 === 'sub' ? ' bad' : s2 === 'del' ? ' miss' : ''}">${NAMES[note]}</span>`; };
+      return `<div class="pair${dupIn || dupOut ? ' dup' : ''}" title="${dupIn ? 'doublon dans le couple' : dupOut ? 'doublon avec le couple précédent' : ''}">${cell(p[0], 2*k, 'fa')}<span class="sep">·</span>${cell(p[1], 2*k+1, '')}</div>`;
+    }).join('');
+  }
+
+  function lastAligned(){ return done ? expected.length : Math.min(expected.length, heard.length + (heard.length ? 1 : 0)); }
+
+  function onWord(w){
+    if(done) return;
+    const sts = toNotes(w);
+    if(!sts) return;                       // [unk] ou mot inconnu : ignoré dans ce test
+    const now = performance.now()/1000;
+    sts.forEach(st => { if(heard.length < expected.length + 4){ heard.push(st); noteAt.push(now); } }); pos = heard.length;
+    render();
+    if(heard.length >= expected.length) finish();
+  }
+
+  function finish(){
+    if(done) return; done = true;
+    const a = align(expected, heard);
+    // Délai interne précis : temps Vosk (début de mot) des mots reconnus, couple par couple, si l'alignement est simple
+    // Délais sur les notes bien alignées seulement (une note perdue n'empêche plus la mesure)
+    let intra = [], inter = [];
+    const times = wordTimes.filter(x => x.st !== null);
+    const tm = align(expected, times.map(x => x.st)).map;
+    const T = k => tm[k] >= 0 ? times[tm[k]].start : null;
+    for(let k=0;k<series.length;k++){
+      const t1 = T(2*k), t2 = T(2*k+1), t3 = 2*k+2 < expected.length ? T(2*k+2) : null;
+      if(t1 !== null && t2 !== null) intra.push(t2 - t1);
+      if(t2 !== null && t3 !== null) inter.push(t3 - t2);
+    }
+    let approx = false;
+    if(!intra.length){
+      approx = true;
+      const hm = align(expected, heard).map;
+      const H = k => hm[k] >= 0 ? noteAt[hm[k]] : null;
+      for(let k=0;k<series.length;k++){
+        const t1 = H(2*k), t2 = H(2*k+1), t3 = 2*k+2 < expected.length ? H(2*k+2) : null;
+        if(t1 !== null && t2 !== null) intra.push(t2 - t1);
+        if(t2 !== null && t3 !== null) inter.push(t3 - t2);
+      }
+    }
+    const avg = v => v.length ? (v.reduce((x,y) => x+y, 0)/v.length) : null;
+    const fmt = v => v === null ? '–' : (approx ? '≈' : '') + v.toFixed(2) + ' s';
+    const stabTxt = $('stab').value === '2' ? ' · 2 mots' : ' · 1 mot';
+    const gName0 = {strict:'7 strictes', compound:'+ composés', pairs:'Expressions', words:'Homophones', free:'Libre'}[$('gram').value];
+    const gName = gName0 + stabTxt;
+    const pct = Math.round(100*a.ok/expected.length);
+    $('result').innerHTML = `<div class="kpis">
+      <div class="kpi"><b>${a.ok}/${expected.length} (${pct} %)</b><span>notes justes</span></div>
+      <div class="kpi"><b>${a.del} <small>(${a.delDup} doublons)</small></b><span>notes manquantes</span></div>
+      <div class="kpi"><b>${a.ins} · ${a.sub}</b><span>en trop · fausses</span></div>
+      <div class="kpi"><b>${fmt(avg(intra))} · ${fmt(avg(inter))}</b><span>délai interne · entre couples</span></div>
+    </div><p class="mute">Vocabulaire : ${gName}. Corrections tardives de Vosk : <b>${revisions.length}</b>. ${approx ? 'Délais ≈ : estimés à partir de l\'heure de validation des mots (pas de pause, donc pas d\'heure précise de Vosk).' : 'Délais : heure de début de mot donnée par Vosk.'}</p>`;
+    $('result').hidden = false;
+    runNo++;
+    const nm = x => NAMES[x].toLowerCase();
+    const pending = lastPartial && !finals.length ? lastPartial : '';
+    const diag = [
+      `#${runNo} · ${gName} · ${series.length} couples · ${new Date().toLocaleString('fr-FR')}`,
+      `Attendu   : ${series.map(p => nm(p[0]) + '-' + nm(p[1])).join(' ')}`,
+      `Vosk      : ${finals.length ? finals.map(t => '« ' + t + ' »').join(' ') : '(aucun résultat final)'}${pending ? ' + partiel « ' + pending + ' »' : ''}`,
+      `Notes lues: ${heard.map(nm).join(' ') || '(aucune)'}`,
+      `Mots/temps: ${wordTimes.map(x => x.w + '@' + x.start.toFixed(2)).join(' ') || '–'}`,
+      `Corrections tardives de Vosk (mot déjà validé puis corrigé) : ${revisions.length ? revisions.join(' ') : 'aucune'}`,
+      `Bilan     : ${a.ok} justes · ${a.del} manquantes (${a.delDup} doublons) · ${a.ins} en trop · ${a.sub} fausses · délai interne ${fmt(avg(intra))} · entre couples ${fmt(avg(inter))}`,
+      `Détail    : ${series.map((p,k) => [0,1].map(h => { const s2 = a.status[2*k+h]; return nm(p[h]) + (s2 === 'ok' ? '' : s2 === 'del' ? '(manque)' : '(faux)'); }).join('-')).join(' ')}`
+    ].join('\n');
+    diags.unshift(diag);
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${runNo}</td><td>${gName}</td><td class="n">${pct} %</td><td class="n">${a.del} (${a.delDup})</td><td class="n">${a.ins}</td><td class="n">${a.sub}</td><td class="n">${revisions.length}</td><td class="n">${fmt(avg(intra))}</td>`;
+    const trd = document.createElement('tr'); trd.className = 'diag';
+    trd.innerHTML = `<td colspan="8"></td>`; trd.firstChild.textContent = diag;
+    $('runs').prepend(trd); $('runs').prepend(tr);
+    $('copyWrap').hidden = false;
+    render();
+    status('Série terminée. « Nouvelle série » pour recommencer (tu peux changer de vocabulaire).');
+  }
+
+  async function start(){
+    $('listen').disabled = true;
+    try{
+      if(!window.Vosk) throw new Error('bibliothèque Vosk non chargée.');
+      if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('micro indisponible : ouvre la page en https ou sur localhost.');
+      media = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true, channelCount:1}});
+      const AC = window.AudioContext || window.webkitAudioContext;
+      try{ ctx = new AC({sampleRate:16000}); }catch(e){ ctx = new AC(); }
+      if(ctx.resume) await ctx.resume();
+      if(!model){
+        const h = await fetch(MODEL_URL, {method:'HEAD', cache:'no-store'}).catch(() => null);
+        if(!h || !h.ok) throw new Error('model.tar.gz introuvable à côté de la page.');
+        const t0 = performance.now(), iv = setInterval(() => status(`Chargement du modèle… ${Math.round((performance.now()-t0)/1000)} s`), 500);
+        try{ model = await Vosk.createModel(MODEL_URL); } finally { clearInterval(iv); }
+      }
+      const g = $('gram').value;
+      rec = g === 'free' ? new model.KaldiRecognizer(ctx.sampleRate) : new model.KaldiRecognizer(ctx.sampleRate, GRAMMARS[g]);
+      try{ rec.setWords(true); }catch(e){}
+      revisions = []; ws = makeWordStream(250, +$('stab').value, (a, b) => revisions.push(a + '→' + b));
+      rec.on('partialresult', m => { const p = m.result && m.result.partial; if(p){ $('raw').textContent = '… ' + p; lastPartial = p; } ws.partial(tokenize(p), performance.now()).forEach(onWord); });
+      rec.on('result', m => {
+        const r = m.result || {};
+        if(r.text){ $('raw').textContent = '✔ ' + r.text; finals.push(r.text); }
+        (r.result || []).forEach(x => {
+          const sts = toNotes(x.word);
+          if(!sts) return;
+          if(sts.length === 1) wordTimes.push({w:x.word, st:sts[0], start:x.start, end:x.end});
+          else { const mid = (x.start + x.end)/2; wordTimes.push({w:x.word, st:sts[0], start:x.start, end:mid}); wordTimes.push({w:x.word, st:sts[1], start:mid, end:x.end}); }
+        });
+        ws.final(tokenize(r.text)).forEach(onWord);
+      });
+      const src = ctx.createMediaStreamSource(media);
+      node = ctx.createScriptProcessor(1024, 1, 1);
+      node.onaudioprocess = ev => {
+        const d = ev.inputBuffer.getChannelData(0); let s = 0; for(let i=0;i<d.length;i++) s += d[i]*d[i];
+        $('lvl').style.width = Math.min(100, Math.sqrt(s/d.length)*600) + '%';
+        ws.tick(performance.now()).forEach(onWord);
+        try{ rec.acceptWaveform(ev.inputBuffer); }catch(e){ console.error(e); }
+      };
+      src.connect(node); node.connect(ctx.destination);
+      listening = true; render();
+      status(`🎤 J'écoute (${$('gram').selectedOptions[0].text}). Lis la série d'une traite.`);
+      $('listen').textContent = 'Arrêter'; $('listen').onclick = stop;
+      $('gram').disabled = true;
+    }catch(e){ status('Erreur : ' + (e && e.message ? e.message : e), 'err'); cleanup(); }
+    $('listen').disabled = false;
+  }
+  function cleanup(){
+    if(node){ try{ node.disconnect(); }catch(e){} node = null; }
+    if(media){ media.getTracks().forEach(t => t.stop()); media = null; }
+    if(ctx){ try{ ctx.close(); }catch(e){} ctx = null; }
+    if(rec){ try{ rec.remove(); }catch(e){} rec = null; }
+    listening = false; $('gram').disabled = false;
+  }
+  function stop(){
+    if(!done && (heard.length || finals.length || lastPartial)) finish();
+    cleanup(); render();
+    status('Écoute arrêtée. Change de vocabulaire si tu veux, puis « Démarrer l\'écoute ».');
+    $('listen').textContent = "Démarrer l'écoute"; $('listen').onclick = start;
+  }
+
+  $('copy').onclick = async () => {
+    const txt = diags.join('\n\n');
+    try{ await navigator.clipboard.writeText(txt); $('copyMsg').textContent = 'Copié ! Colle-le dans la conversation.'; $('copyBox').hidden = true; }
+    catch(e){ $('copyBox').hidden = false; $('copyBox').value = txt; $('copyBox').select(); $('copyMsg').textContent = 'Sélectionne le texte ci-dessous et copie-le.'; }
+  };
+  $('listen').onclick = start;
+  $('newser').onclick = () => { newSeries(); if(listening) status('Nouvelle série : lis-la d\'une traite.'); };
+  newSeries();
+  window.__proto = {align, makeWordStream, toNotes, GRAMMARS, G_PAIRS, G_WORDS, onWord: w => onWord(w), state: () => ({expected, heard, done})};
+})();
+</script>
+</body>
+</html>
