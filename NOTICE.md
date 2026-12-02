@@ -4,8 +4,8 @@
 
 | Partie | Licence |
 |---|---|
-| Code de l'application (`index.html`, `solfege.html`, hors sons intégrés) | **GPL-3.0-or-later** : voir [`LICENSE`](LICENSE) |
-| Palais mental (`palais-mental-A4.pdf`), captures (`docs/`) et textes de documentation | **CC BY-SA 4.0** : voir [`LICENSES/CC-BY-SA-4.0.txt`](LICENSES/CC-BY-SA-4.0.txt) |
+| Code de l'application (`index.html`, `entrainement.html`, `parcours.html`, `solfege.html`, hors sons intégrés) | **GPL-3.0-or-later** : voir [`LICENSE`](LICENSE) |
+| Palais mental (`palais-mental-A4.pdf` et ses figurines reprises dans `parcours.html`), captures (`docs/`) et textes de documentation | **CC BY-SA 4.0** : voir [`LICENSES/CC-BY-SA-4.0.txt`](LICENSES/CC-BY-SA-4.0.txt) |
 
 Copyright (C) 2026 Fabrice Mougin.
 
@@ -17,8 +17,8 @@ Ces éléments gardent leur propre licence ; ils ne sont pas couverts par la GPL
 
 | Élément | Où | Auteur | Licence |
 |---|---|---|---|
-| Sons de piano (29 notes, rééchantillonnées et raccourcies) | intégrés dans `index.html` / `solfege.html` | [Salamander Grand Piano](https://github.com/sfzinstruments/SalamanderGrandPiano), Alexander Holm (Yamaha C5) | CC BY 3.0 |
+| Sons de piano (29 notes, rééchantillonnées et raccourcies) | intégrés dans `entrainement.html` | [Salamander Grand Piano](https://github.com/sfzinstruments/SalamanderGrandPiano), Alexander Holm (Yamaha C5) | CC BY 3.0 |
 | Modèle de reconnaissance vocale `vosk-model-small-fr-0.22` | `model.tar.gz` | [Alpha Cephei](https://alphacephei.com/vosk/models) | voir la page des modèles Vosk (Apache 2.0 pour la plupart des modèles : [`LICENSES/Apache-2.0.txt`](LICENSES/Apache-2.0.txt)) |
 | Bibliothèque de reconnaissance `vosk-browser` 0.0.8 | chargée depuis le CDN jsDelivr, non incluse | [ccoreilly/vosk-browser](https://github.com/ccoreilly/vosk-browser) | Apache 2.0 |
-| Son « ding » des notes corrigées | intégré dans `index.html` / `solfege.html` | Fabrice MOUGIN | CC0 1.0 (domaine public) : [`LICENSES/CC0-1.0.txt`](LICENSES/CC0-1.0.txt) |
-| Icône clé de sol (favicon) | intégrée dans `index.html` / `solfege.html` | Judith MOUGIN | CC0 1.0 (domaine public) : [`LICENSES/CC0-1.0.txt`](LICENSES/CC0-1.0.txt) |
+| Son « ding » des notes corrigées | intégré dans `entrainement.html` | Fabrice MOUGIN | CC0 1.0 (domaine public) : [`LICENSES/CC0-1.0.txt`](LICENSES/CC0-1.0.txt) |
+| Icône clé de sol (favicon) | intégrée dans `index.html`, `entrainement.html` et `parcours.html` | Judith MOUGIN | CC0 1.0 (domaine public) : [`LICENSES/CC0-1.0.txt`](LICENSES/CC0-1.0.txt) |

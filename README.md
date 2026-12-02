@@ -4,7 +4,7 @@
 
 Que tu débutes et confondes encore le Fa et le La en clé de fa, ou que tu lises déjà bien et que tu veuilles **lire plus vite et anticiper** comme un vrai déchiffreur, cette petite appli t'entraîne en quelques minutes par jour, directement sur ton téléphone.
 
-👉 **[Essayer maintenant](https://fabrice-mougin.github.io/solfege/)**, rien à installer, rien à créer, ça marche dans le navigateur.
+👉 **[Essayer maintenant](https://fabrice-mougin.github.io/solfege/)** (parcours guidé ou entraînement libre), rien à installer, rien à créer, ça marche dans le navigateur.
 
 <p align="center">
   <img src="docs/screenshots/04-anticipation-etoile.png" width="260" alt="Partie en mode anticipation avec le clavier en étoile">
@@ -20,11 +20,43 @@ Que tu débutes et confondes encore le Fa et le La en clé de fa, ou que tu lise
 
 - **Sur la grande portée, comme au piano** : clé de sol et clé de fa, avec les lignes supplémentaires au-dessus, au-dessous et autour du Do central (du Do1 au Do5).
 - **Tu réponds comme tu veux** : avec des boutons, en **chantant** la note, ou simplement en **disant son nom** (« do, ré, mi… »).
+- **Un parcours guidé** : des niveaux progressifs à la voix, avec cadenas, étoiles, badges et conseils personnalisés.
 - **Une note ou deux mains** : lis une note à la fois, ou un couple clé de fa + clé de sol, comme au piano.
 - **Elle s'adapte à ton niveau** : règle d'aide pour débuter, une seule clé, lignes ou interlignes seulement, puis anticipation jusqu'à 4 notes à l'avance pour les plus rapides.
 - **Elle retient tes erreurs** et te les repropose à la partie suivante, jusqu'à ce qu'elles soient corrigées.
 - **Tu vois tes progrès** : score, temps par note, courbes et historique.
 - **Tout reste chez toi** : un seul fichier, aucun compte, aucune donnée envoyée sur Internet (même la reconnaissance vocale tourne dans ton navigateur).
+
+---
+
+## 🧭 Le parcours : progresser pas à pas
+
+La page d'accueil propose deux chemins : le **parcours** guidé, ou l'**entraînement libre** avec tous les réglages.
+
+Le parcours se joue **à la voix** (mots parlés), avec **4 notes visibles** pour apprendre à lire en avance. On commence par deux notes seulement, Mi et Sol sur les lignes de la clé de sol, puis chaque niveau en ajoute :
+
+| Parcours | Niveaux |
+|---|---|
+| Clé de sol – lignes | Mi Sol → + Si → + Ré → + Fa → + Do3 et La4 |
+| Clé de fa – lignes | Fa La → + Ré → + Si → + Sol → + Mi1 → + Do1 → + Do3 |
+| Clé de sol – interlignes 🏛 | Fa La → + Do → + Mi → + Ré3 et Sol4 → + Si4 |
+| Clé de fa – interlignes 🏛 | Sol Mi → + Do → + La → + Si2 → + Fa1 et Ré1 |
+| Toute la gamme | toutes les lignes, tous les interlignes, puis tout |
+| Deux mains 🎹 | lignes, interlignes, tout |
+
+- 🔒 **Cadenas** : un niveau s'ouvre quand le précédent est réussi, avec **au moins 98 % du premier coup et moins de 2 s par note**. Après le premier niveau, les quatre parcours s'ouvrent en parallèle : tu choisis.
+- ⭐ **Étoile** : **100 % et moins de 1 s par note**. On peut revenir à tout moment sur un niveau pour aller la chercher.
+- 🥉🥈🥇 **Badges** : bronze quand tous les niveaux sont réussis, argent avec la moitié en étoile, or avec toutes les étoiles. Le bronze note simple ouvre le parcours **Deux mains**, avec ses propres badges (mesurés par couple).
+- **Trois longueurs** : *Léger* (20 notes), *Avancé* (50) ou *Acharné* (100).
+- 🏛 **Palais mental** : les niveaux d'interlignes montrent la figurine de chaque nouvelle note (le phare pour le Fa3, le lapin pour le La3…).
+- 💡 **Conseils** : l'appli repère tes notes souvent ratées, ta vitesse, tes inversions en Deux mains, et te propose le bon niveau à rejouer, en un clic.
+- 🔄 **Export / import** : un code à copier pour retrouver ta progression sur un autre appareil.
+
+Sans micro, pas de parcours : le but est justement de lire en disant les notes, sans le détour par les boutons. Validé sur Chrome et Firefox ; l'entraînement libre, lui, marche aussi avec des boutons.
+
+<p align="center">
+  <img src="docs/screenshots/13-parcours.png" width="300" alt="Le parcours : badges, conseils et niveaux avec cadenas et étoiles">
+</p>
 
 ---
 
@@ -174,7 +206,10 @@ Puis ouvre **http://localhost:8000/** (et pas `0.0.0.0`, sinon le navigateur blo
 
 | Fichier | Rôle |
 |---|---|
-| `index.html` / `solfege.html` | l'appli complète, en un seul fichier (sons de piano inclus) |
+| `index.html` | la page d'accueil : parcours ou entraînement libre |
+| `entrainement.html` | l'entraînement libre, l'appli complète en un seul fichier (sons de piano inclus) ; il joue aussi les niveaux du parcours |
+| `parcours.html` | le parcours : niveaux, cadenas, étoiles, badges, conseils, export / import |
+| `solfege.html` | ancienne adresse, redirige vers `entrainement.html` |
 | `model.tar.gz` | modèle de reconnaissance vocale français, chargé seulement en mode « mots parlés » |
 | `palais-mental-A4.pdf` | le palais mental des interlignes, à imprimer |
 | `docs/screenshots/` | les captures de ce README |
