@@ -368,8 +368,9 @@ function mergeProgress(a1, r1, a2, r2){
       h += `<div class="nl">${ns.map(n => `<span class="${newK.has(key(n)) ? 'nw' : ''}">${noteName(n.d)}</span>`).join(' · ')}</div>`;
       if(lv.newNotes.length) h += `<p class="mute">En bleu : ${lv.newNotes.length > 1 ? 'les nouvelles notes' : 'la nouvelle note'} de ce niveau.</p>`;
       h += staffSvg(lv);
-      const figs = (lv.newNotes.length ? lv.newNotes : (lv.palace ? lv.notes : [])).filter(n => FIGS[key(n)]);
-      if(figs.length && (lv.palace || lv.branch === 'E')) h += `<div class="mute">🏛 Palais mental :</div><div class="figs">${figs.map(n => `<div class="fig">${FIGS[key(n)].svg}<span><b>${noteName(n.d)}</b>${FIGS[key(n)].name}</span></div>`).join('')}</div>`;
+      // Figurines seulement pour les nouvelles notes des parcours d'interlignes (pas pour « Toute la gamme »)
+      const figs = lv.palace && lv.branch !== 'E' ? lv.newNotes.filter(n => FIGS[key(n)]) : [];
+      if(figs.length) h += `<div class="mute">🏛 Palais mental · <a href="palais-mental-A4.pdf" target="_blank" rel="noopener">voir la planche complète (PDF)</a></div><div class="figs">${figs.map(n => `<div class="fig">${FIGS[key(n)].svg}<span><b>${noteName(n.d)}</b>${FIGS[key(n)].name}</span></div>`).join('')}</div>`;
     } else {
       h += `<p>Une note en clé de fa et une note en clé de sol, sur ${lv.pos === 'lines' ? 'les lignes' : lv.pos === 'spaces' ? 'les interlignes' : 'toute la portée'}. Lis <b>fa puis sol</b>.</p>`;
     }
@@ -408,8 +409,8 @@ function mergeProgress(a1, r1, a2, r2){
     if(!lv || !isOpen(ach, id)) return;
     const cfg = {id, title:lv.title, branch:lv.duo ? 'Deux mains' : (BRANCHES.find(b => b.id === lv.branch) || {}).title, len,
                  duo:lv.duo, pos:lv.pos || 'all', notes:lv.notes, tip:lv.tip};
-    if(lv.palace){
-      const figs = (lv.newNotes.length ? lv.newNotes : lv.notes).filter(n => FIGS[key(n)]).slice(0, 4);
+    if(lv.palace && lv.branch !== 'E'){
+      const figs = lv.newNotes.filter(n => FIGS[key(n)]).slice(0, 4);
       if(figs.length) cfg.tip = '🏛 ' + figs.map(n => `${noteName(n.d)} = ${FIGS[key(n)].name}`).join(' · ');
     }
     if(!save(CRUN, cfg)){ alertBox('Impossible d\'enregistrer le niveau : le stockage du navigateur est bloqué.'); return; }
