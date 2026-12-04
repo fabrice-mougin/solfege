@@ -22,7 +22,7 @@ Que tu débutes et confondes encore le Fa et le La en clé de fa, ou que tu lise
 - **Tu réponds comme tu veux** : avec des boutons, en **chantant** la note, ou simplement en **disant son nom** (« do, ré, mi… »).
 - **Un parcours guidé** : des niveaux progressifs à la voix, avec cadenas, étoiles, badges et conseils personnalisés.
 - **Une note ou deux mains** : lis une note à la fois, ou un couple clé de fa + clé de sol, comme au piano.
-- **Elle s'adapte à ton niveau** : règle d'aide pour débuter, une seule clé, lignes ou interlignes seulement, puis anticipation jusqu'à 4 notes à l'avance pour les plus rapides.
+- **Elle s'adapte à ton niveau** : règle d'aide pour débuter, une seule clé, lignes ou interlignes seulement, puis anticipation jusqu'à 6 notes à l'avance pour les plus rapides.
 - **Elle retient tes erreurs** et te les repropose à la partie suivante, jusqu'à ce qu'elles soient corrigées.
 - **Tu vois tes progrès** : score, temps par note, courbes et historique.
 - **Tout reste chez toi** : un seul fichier, aucun compte, aucune donnée envoyée sur Internet (même la reconnaissance vocale tourne dans ton navigateur).
@@ -99,7 +99,7 @@ Un moyen mnémotechnique à imprimer : chaque interligne a sa figurine (une raie
 
 ### L'anticipation : lire la note suivante pendant que tu joues la note courante
 
-Choisis **2, 3 ou 4 notes visibles** : la note à jouer est dans le cadre bleu (en noir), les suivantes attendent en gris à droite. À chaque bonne réponse, la partition défile **sans aucune attente** : tu peux enchaîner aussi vite que tu lis.
+Choisis **de 2 à 6 notes visibles** : la note à jouer est dans le cadre bleu (en noir), les suivantes attendent en gris à droite. À chaque bonne réponse, la partition défile **sans aucune attente** : tu peux enchaîner aussi vite que tu lis.
 
 ### Le clavier en étoile
 
@@ -173,7 +173,7 @@ L'écran d'accueil garde l'historique avec deux courbes (ton score qui monte, to
 |---|---|
 | Nombre de notes | 10, 25, 50 ou 100 |
 | Notes | une note à la fois, ou Deux mains 🎹 (un couple fa + sol) |
-| Notes visibles | 1 (classique) à 4 (anticipation) |
+| Notes visibles | 1 (classique) à 6 (anticipation ; à 5 et 6 la portée s'élargit un peu) |
 | Clé | sol et fa (grande portée), clé de sol seulement, clé de fa seulement (sans objet en Deux mains) |
 | Notes à lire | lignes et interlignes, lignes seulement, interlignes seulement |
 | Règle des tierces | masquée, à gauche, à droite |

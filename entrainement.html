@@ -177,6 +177,8 @@
           <option value="2">2 (anticipation)</option>
           <option value="3">3 (anticipation)</option>
           <option value="4">4 (anticipation)</option>
+          <option value="5">5 (anticipation)</option>
+          <option value="6">6 (anticipation)</option>
         </select>
       </div>
       <div class="row" style="margin-top:10px">
@@ -802,11 +804,13 @@ function makeWordStream(stableMs, follow){
   const BASS = 'M-6,0 C-6,-18 24,-20 24,2 C24,20 6,34 -12,44';
 
   // Position horizontale de la i-ème note visible (0 = note courante)
+  // Jusqu'à 4 notes : elles tiennent dans la portée normale ; à 5-6, écart fixe et portée élargie
   function posX(i, look){
     if(look <= 1) return 200;
-    const sp = Math.min(70, (280-115)/(look-1));
+    const sp = look <= 4 ? Math.min(70, (280-115)/(look-1)) : 46;
     return 115 + i*sp;
   }
+  function staffX2(look){ return Math.max(302, Math.round(posX(look-1, look) + 22)); }
 
   // Petite grande-portée avec une seule note, pour les statistiques
   function miniStaff(n){
@@ -839,7 +843,7 @@ function makeWordStream(stableMs, follow){
     ruler = ruler || 'off';
     const dimSol = clefSel === 'fa', dimFa = clefSel === 'sol';   // la portée non travaillée est estompée
     let g = look > 1 ? `<rect id="cursor" x="${posX(0,look)-17}" y="6" width="34" height="224" rx="9"/>` : '';
-    const X1 = 18, X2 = 302;
+    const X1 = 18, X2 = staffX2(look);
     [2,4,6,8,10,-2,-4,-6,-8,-10].forEach(d => {
       const dim = d > 0 ? dimSol : dimFa;
       g += `<line class="ln${dim ? ' dim' : ''}" x1="${X1}" x2="${X2}" y1="${yOf(d)}" y2="${yOf(d)}"/>`;
@@ -849,8 +853,8 @@ function makeWordStream(stableMs, follow){
     g += `<g transform="translate(46 ${yOf(4)})"><path d="${TREBLE}" fill="none" stroke="${dimSol ? '#d4d0c4' : '#111'}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></g>`;
     const cb = dimFa ? '#d4d0c4' : '#111';
     g += `<g transform="translate(42 ${yOf(-4)})"><path d="${BASS}" fill="none" stroke="${cb}" stroke-width="4" stroke-linecap="round"/><circle cx="-6" cy="0" r="5" fill="${cb}"/><circle cx="33" cy="-7" r="2.6" fill="${cb}"/><circle cx="33" cy="7" r="2.6" fill="${cb}"/></g>`;
-    const W = ruler === 'off' ? 320 : 358, off = ruler === 'left' ? 38 : 0;
-    const rul = ruler === 'left' ? rulerSvg(2, pos, clefSel) : ruler === 'right' ? rulerSvg(322, pos, clefSel) : '';
+    const W = X2 + 18 + (ruler === 'off' ? 0 : 38), off = ruler === 'left' ? 38 : 0;
+    const rul = ruler === 'left' ? rulerSvg(2, pos, clefSel) : ruler === 'right' ? rulerSvg(X2 + 20, pos, clefSel) : '';
     $('staff').setAttribute('viewBox', `0 0 ${W} 236`);
     $('staff').innerHTML = rul + `<g transform="translate(${off} 0)">` + g + `<g id="note" class="${look>1?'anim':''}"></g></g>`;
   }
@@ -1390,7 +1394,7 @@ function makeWordStream(stableMs, follow){
   async function begin(){
     const C = COURSE;                 // niveau du parcours : tous les réglages sont imposés, rien n'est mémorisé
     const n = C ? C.len : (parseInt($('count').value, 10) || 100);
-    const look = C ? 4 : Math.min(4, Math.max(1, parseInt($('look').value, 10) || 1));
+    const look = C ? 4 : Math.min(6, Math.max(1, parseInt($('look').value, 10) || 1));
     const rp = C ? 0 : Math.max(0, Math.min(50, parseInt($('review').value, 10) || 0));
     const pos = C ? (C.pos || 'all') : $('pos').value, ruler = C ? 'off' : $('ruler').value;
     const duo = C ? !!C.duo : $('voices').value === 'duo';
@@ -1500,7 +1504,7 @@ function makeWordStream(stableMs, follow){
   $('go').onclick = begin;
   $('stop').onclick = () => { if(S) finish(); };
   paintSound();
-  try{ const l = localStorage.getItem(LKEY); if(l && /^[1-4]$/.test(l)) $('look').value = l; }catch(e){}
+  try{ const l = localStorage.getItem(LKEY); if(l && /^[1-6]$/.test(l)) $('look').value = l; }catch(e){}
   try{ const r = localStorage.getItem(RPKEY); if(r && /^(0|10|20|30|50)$/.test(r)) $('review').value = r; }catch(e){}
   $('review').onchange = renderMemo;
   renderMemo();
