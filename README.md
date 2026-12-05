@@ -197,7 +197,7 @@ L'écran d'accueil garde l'historique avec deux courbes (ton score qui monte, to
 | Notes à lire | lignes et interlignes, lignes seulement, interlignes seulement |
 | Règle des tierces | masquée, à gauche, à droite |
 | Réponse | boutons seulement, voix chantée (hauteur, pas en Deux mains), mots parlés |
-| Clavier | ligne (Do à Si) ou étoile (Do au centre) |
+| Clavier | ligne (Do à Si) ou étoile (Do au centre) ; le parcours utilise toujours le clavier en ligne |
 | Révision des notes ratées | désactivée, 10, 20, 30 ou 50 % |
 | Son | 🔊 piano, ou 🔇 mode rapide |
 

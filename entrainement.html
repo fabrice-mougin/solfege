@@ -1691,6 +1691,7 @@ function musicScore(name, twoHands){
   renderMemo();
   drawStaticStaff(1);
   if(COURSE){
+    $('kbd').value = 'line'; renderKeys();      // parcours : clavier en ligne imposé (le réglage de l'entraînement n'est pas modifié)
     renderCourseCompact();
     $('go').hidden = true;
     audioAllowed().then(ok => {
