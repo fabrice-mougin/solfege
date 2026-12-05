@@ -87,6 +87,20 @@
   .curve{margin-top:8px}
   .curve svg{width:100%;height:auto;display:block}
   .curve .cap{font-size:12.5px;color:var(--mute)}
+  /* conseils de départ */
+  .ob{position:fixed;inset:0;background:#1c1c1e8c;display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+  .ob .box{background:#fff;border-radius:20px;max-width:420px;width:100%;padding:20px 18px 16px;text-align:center;box-shadow:0 10px 40px #0004}
+  .ob .k{font-size:12.5px;color:var(--mute);font-weight:600;letter-spacing:.3px}
+  .ob .pic{width:92px;height:92px;margin:12px auto 8px;border-radius:50%;background:#eef1fd;display:flex;align-items:center;justify-content:center;font-size:48px}
+  .ob h3{font-size:19px;margin:6px 0}
+  .ob p{font-size:15px;line-height:1.5;margin:6px 0 12px;color:#333}
+  .ob .dots{display:flex;gap:6px;justify-content:center;margin:6px 0 12px}
+  .ob .dots i{width:8px;height:8px;border-radius:50%;background:#dcd8cc}
+  .ob .dots i.on{background:var(--acc)}
+  .ob .row{display:flex;gap:8px}
+  .ob .row button{flex:1;padding:12px;border-radius:14px;font-size:15px;font-weight:700;border:1px solid var(--line);background:#fff}
+  .ob .row button.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+  .ob label{display:flex;gap:8px;align-items:center;justify-content:center;font-size:13.5px;color:#444;margin:0 0 12px}
   /* export */
   details{margin-top:22px}
   summary{cursor:pointer;font-weight:700}
@@ -123,6 +137,9 @@
     <textarea id="impBox" placeholder="Colle ici un code de progression (SOLFEGE1:…)"></textarea>
     <button class="small" id="impBtn">Importer</button> <span class="mute" id="impMsg"></span>
   </details>
+
+  <p style="text-align:center;margin-top:18px"><button class="small" id="obAgain">💡 Revoir les conseils de départ</button></p>
+  <div id="ob"></div>
 
   <div class="foot">Logiciel libre sous licence GPL v3 · <a href="https://github.com/fabrice-mougin/solfege" target="_blank" rel="noopener">code source</a> · <a href="palais-mental-A4.pdf" target="_blank" rel="noopener">palais mental (PDF)</a></div>
 </div>
@@ -372,8 +389,19 @@ function stagePools(ach, runs, now, len){
   return {s2, s3, prog};
 }
 
-// Conseils de bon sens, tirés au hasard
-const COMMON_TIPS = [
+// Conseils de départ : passage obligé avant le parcours (sauf si la personne choisit de les sauter ensuite)
+const START_TIPS = [
+  {ic:'🤫', t:'Installe-toi au calme', x:'Pas de télé, de musique ni de conversation autour de toi. Le micro n\'entend que ta voix, et toi, tu te concentres mieux.'},
+  {ic:'⏸️', t:'Une note, un petit silence', x:'Dis chaque note brièvement, séparée de la suivante par un silence très court. Évite les « euh… » et les sons qui traînent : ils brouillent la reconnaissance.'},
+  {ic:'🗣️', t:'Pose ta voix', x:'Si l\'appli te comprend mal, ralentis un peu et articule mieux : une note bien prononcée vaut mieux que deux bafouillées.'},
+  {ic:'🎯', t:'Sans hésiter', x:'Dis chaque note d\'une voix calme, ferme et régulière, comme une évidence. L\'hésitation coûte plus cher qu\'une erreur.'},
+  {ic:'👀', t:'Regarde déjà la suite', x:'Pendant que tu dis une note, laisse ton regard glisser vers les suivantes. Lire en avance rassure, et le rythme s\'apaise.'},
+  {ic:'🌊', t:'Ne force jamais', x:'Cherche la fluidité plutôt que l\'effort : c\'est elle qui apporte à la fois le plaisir et la vitesse.'},
+  {ic:'⚡', t:'Sans calcul', x:'Le but est de dire la note sans compter les lignes. Plus tu associes directement chaque position à son nom, plus tu vas vite. Les repères aident au début ; ensuite, on les lâche.'},
+];
+
+// Conseils de bon sens, tirés au hasard (dont les conseils de départ)
+const COMMON_TIPS = START_TIPS.map(s => s.t + ' : ' + s.x.charAt(0).toLowerCase() + s.x.slice(1)).concat([
   'Cinq minutes le matin, le midi et le soir valent mieux que quatre heures le dimanche !',
   'Tu te décourages ? Va faire autre chose, du sport par exemple : ça aide vraiment, et tu reviendras plus frais.',
   'Pense à bien dormir : c\'est pendant le sommeil que le cerveau range ce que tu as appris.',
@@ -414,7 +442,7 @@ const COMMON_TIPS = [
   'Bonne posture, téléphone à hauteur des yeux : tu liras plus vite qu\'avec la tête penchée.',
   'Fais-toi plaisir : rejoue de temps en temps un niveau déjà réussi, juste pour le plaisir de lire vite.',
   'Souris pendant que tu joues : ça a l\'air bête, mais ça détend et ça aide à rester concentré.',
-];
+]);
 
 // Tirage de k conseils : chaque catégorie non vide a le même poids, puis un conseil au hasard dans la catégorie
 function pickTips(pools, rnd, k){
@@ -653,8 +681,38 @@ function mergeProgress(a1, r1, a2, r2){
     }catch(e){ $('impMsg').textContent = 'Import impossible : ' + e.message + '.'; }
   };
 
+  /* ---------- Conseils de départ ---------- */
+  const OBSKIP = 'solfege.v1.startTipsSkip', OBSESS = 'solfege.startTipsShown';
+  function onboarding(){
+    let i = 0;
+    const draw = () => {
+      const t = START_TIPS[i], last = i === START_TIPS.length - 1;
+      $('ob').innerHTML = `<div class="ob" role="dialog" aria-modal="true" aria-label="Conseils avant de commencer"><div class="box">
+        <div class="k">AVANT DE COMMENCER · ${i + 1}/${START_TIPS.length}</div>
+        <div class="pic">${t.ic}</div>
+        <h3>${t.t}</h3><p>${t.x}</p>
+        <div class="dots">${START_TIPS.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</div>
+        ${last ? `<label><input type="checkbox" id="obSkip"${load(OBSKIP, false) ? ' checked' : ''}> Ne plus afficher ces conseils au démarrage</label>` : ''}
+        <div class="row">${i ? '<button id="obPrev">← Précédent</button>' : ''}<button class="pri" id="obNext">${last ? 'C\'est parti !' : 'Suivant →'}</button></div>
+      </div></div>`;
+      if(i) $('obPrev').onclick = () => { i--; draw(); };
+      $('obNext').onclick = () => {
+        if(!last){ i++; draw(); return; }
+        save(OBSKIP, !!$('obSkip').checked);
+        try{ sessionStorage.setItem(OBSESS, '1'); }catch(e){}
+        $('ob').innerHTML = ''; document.body.style.overflow = '';
+      };
+    };
+    document.body.style.overflow = 'hidden';
+    draw();
+  }
+  $('obAgain').onclick = onboarding;
+
   micCheck();
   renderAll();
+  // passage obligé : à l'arrivée sur le parcours (une fois par visite du site), tant que la personne ne choisit pas de les sauter
+  let obDone = false; try{ obDone = sessionStorage.getItem(OBSESS) === '1'; }catch(e){}
+  if(!load(OBSKIP, false) && !obDone) onboarding();
   // niveaux nouvellement ouverts : repère « nouveau » jusqu'à la prochaine visite
   save(CSEEN, LEVELS.filter(l => isOpen(ach, l.id)).map(l => l.id));
   const m = location.hash.match(/^#lvl-([A-Z]\d)$/);

@@ -33,6 +33,8 @@ Que tu débutes et confondes encore le Fa et le La en clé de fa, ou que tu lise
 
 La page d'accueil propose deux chemins : le **parcours** guidé, ou l'**entraînement libre** avec tous les réglages.
 
+Avant d'entrer dans le parcours, **7 conseils de départ** défilent, un par écran : se mettre au calme, une note puis un petit silence, poser sa voix, ne pas hésiter, regarder déjà la suite, ne jamais forcer, dire la note sans calcul. Ils reviennent à chaque nouvelle visite tant que tu ne coches pas « Ne plus afficher ces conseils au démarrage », et restent accessibles par le bouton « 💡 Revoir les conseils de départ ».
+
 Le parcours se joue **à la voix** (mots parlés), avec **4 notes visibles** pour apprendre à lire en avance (**5** pour « Toute la gamme », **6 couples** en Deux mains : un coup de pouce pour franchir ces marches). On commence par deux notes seulement, Mi et Sol sur les lignes de la clé de sol, puis chaque niveau en ajoute :
 
 | Parcours | Niveaux |
@@ -67,7 +69,7 @@ Sans micro, pas de parcours : le but est justement de lire en disant les notes, 
 - **Après 10 essais sans progrès sur un niveau**, ils te renvoient vers un niveau plus simple (celui où se concentrent tes erreurs ou tes lenteurs) en **série plus longue** : 50 notes au lieu de 20. Le bouton lance directement cette série, sans changer ta longueur habituelle.
 - **Après 30 essais sans progrès**, la série passe à 100 notes. Si tu joues déjà en 100, le conseil est simple : **reviens demain**, le sommeil fait souvent passer le cap tout seul.
 - **Tes progrès** s'y glissent aussi : « 2,6 s → 2,2 s, continue ! ». Tant que tu progresses, on ne t'impose pas de série plus longue.
-- Et une quarantaine de **conseils de bon sens** : dormir, respirer, se détendre, anticiper comme pour lire des mots, jouer avec des amis… et surtout jouer par plaisir, pas par contrainte. Ici, pas de série de jours à tenir : tu es maître de ton temps.
+- Et une cinquantaine de **conseils de bon sens** (dont les conseils de départ) : dormir, respirer, se détendre, anticiper comme pour lire des mots, jouer avec des amis… et surtout jouer par plaisir, pas par contrainte. Ici, pas de série de jours à tenir : tu es maître de ton temps.
 
 Chaque famille de conseils a la même chance d'être tirée, ce qui garde de la variété d'une visite à l'autre.
 
