@@ -1456,9 +1456,7 @@ function musicScore(name, twoHands){
     if(!COURSE || !COURSE.id || !(COURSE.duo || (Array.isArray(COURSE.notes) && COURSE.notes.length))) COURSE = null;
   }
   const noteName = n => NAMES[stepOf(n.d)] + (Math.floor(n.d/7) + 3);
-  // Page de présentation du niveau : affichée les 5 premières fois, ensuite l'exercice démarre directement
-  const CINTRO = 'solfege.v1.courseIntro', INTRO_MAX = 5;
-  const introSeen = () => { try{ return parseInt(localStorage.getItem(CINTRO), 10) || 0; }catch(e){ return 0; } };
+  // Niveau du parcours : pas de page de présentation, l'exercice démarre dès l'arrivée (les règles sont sur la fiche du niveau)
   // Le navigateur laisse-t-il démarrer le son sans nouveau geste (le clic sur « Lancer » de la page du parcours) ?
   async function audioAllowed(){
     const AC = window.AudioContext || window.webkitAudioContext;
@@ -1477,27 +1475,7 @@ function musicScore(name, twoHands){
         <a href="parcours.html#lvl-${C.id}" style="color:var(--acc);text-decoration:none;font-size:14px">← Parcours</a>
         <div style="margin-top:8px"><span class="tag">${C.branch || 'Parcours'} · ${C.len} ${u}s</span></div>
         <h1>${C.title}</h1>
-        ${C.boost ? `<p class="mute">💪 Série longue : ${C.len} ${u}s. Courage !</p>` : ''}
-      </div>`;
-    $('courseCard').hidden = false;
-  }
-  function renderCourseCard(){
-    const C = COURSE;
-    document.body.classList.add('course');
-    const notes = C.duo ? (C.pos === 'lines' ? 'Toutes les lignes, deux mains' : C.pos === 'spaces' ? 'Tous les interlignes, deux mains' : 'Toutes les notes, deux mains')
-                        : C.notes.map(noteName).join(' · ');
-    const u = C.duo ? 'couple' : 'note';
-    $('courseCard').innerHTML = `<div class="ccard">
-        <a href="parcours.html#lvl-${C.id}" style="color:var(--acc);text-decoration:none;font-size:14px">← Parcours</a>
-        <div style="margin-top:8px"><span class="tag">${C.branch || 'Parcours'} · ${C.len} ${u}s</span></div>
-        <h1>${C.title}</h1>
-        <div class="notes">${notes}</div>
-        ${C.tip ? `<p class="mute" style="margin:4px 0 8px">${C.tip}</p>` : ''}
-        ${C.boost ? `<div class="cres ok" style="font-weight:400">💪 Série longue conseillée : ${C.len} ${u}s. Plus de répétitions sur des notes connues, c'est ce qui rend la lecture automatique. Courage, tu vas y arriver !</div>` : ''}
-        <div class="goal">🗣 Dis le nom des ${C.duo ? 'couples (fa puis sol)' : 'notes'} à voix haute, en lisant en avance : ${C.look || 4} ${u}s sont visibles.<br>
-        ✅ Pour débloquer la suite : au moins 98 % du premier coup et moins de 2 s par ${u}.<br>
-        ⭐ Pour l'étoile : 100 % et moins de 1 s par ${u}.</div>
-        ${introSeen() === INTRO_MAX - 1 ? `<p class="mute" style="margin-top:8px">ℹ️ Dernière présentation : les prochaines fois, l'exercice démarrera directement. Les règles restent sur la page du parcours.</p>` : ''}
+        ${C.boost ? `<p class="mute">💪 Série longue conseillée : ${C.len} ${u}s. Plus de répétitions sur des notes connues, c'est ce qui rend la lecture automatique. Courage !</p>` : ''}
       </div>`;
     $('courseCard').hidden = false;
   }
@@ -1584,7 +1562,7 @@ function musicScore(name, twoHands){
       </div>
       <button class="big" id="again">Rejouer ce niveau</button>
       <a class="big" href="parcours.html#lvl-${C.id}" style="display:block;text-align:center;text-decoration:none;background:#fff;color:var(--ink);border:1px solid var(--line)">Retour au parcours</a>`;
-    $('again').onclick = () => { o.back(); if(introSeen() >= INTRO_MAX || COURSE.direct){ renderCourseCompact(); begin(); } };
+    $('again').onclick = () => { o.back(); renderCourseCompact(); begin(); };
     if(music){
       if(soundOn) playMusic(music);
       if($('replay')) $('replay').onclick = () => playMusic(music);
@@ -1713,18 +1691,13 @@ function musicScore(name, twoHands){
   renderMemo();
   drawStaticStaff(1);
   if(COURSE){
-    if(introSeen() < INTRO_MAX && !COURSE.direct){
-      renderCourseCard();
-      try{ localStorage.setItem(CINTRO, String(introSeen() + 1)); }catch(e){}
-    } else {
-      renderCourseCompact();
-      $('go').hidden = true;
-      audioAllowed().then(ok => {
-        $('go').hidden = false;
-        if(ok) begin();
-        else $('startMsg').textContent = 'Touche « Commencer » : ce navigateur demande un geste pour activer le micro et le son.';
-      });
-    }
+    renderCourseCompact();
+    $('go').hidden = true;
+    audioAllowed().then(ok => {
+      $('go').hidden = false;
+      if(ok) begin();
+      else $('startMsg').textContent = 'Touche « Commencer » : ce navigateur demande un geste pour activer le micro et le son.';
+    });
   }
   else if(location.hash === '#parcours'){
     document.body.classList.add('course');

@@ -78,6 +78,7 @@
   .fig b{display:block}
   .launch{display:block;width:100%;margin-top:10px;padding:13px;border:0;border-radius:14px;background:var(--acc);color:#fff;font-size:16px;font-weight:700}
   .launch[disabled]{background:#c9c6bc;cursor:default}
+  .detail .goal{font-size:13.5px;line-height:1.55;background:#f4f2ea;border-radius:12px;padding:8px 10px;margin:6px 0}
   .best{font-size:13.5px;color:var(--mute);margin-top:6px}
   .locked{font-size:14px;color:#6b6450;background:#f3f0e8;border-radius:10px;padding:8px 10px;margin-top:8px}
   .duo-lock{opacity:.6}
@@ -563,8 +564,8 @@ function mergeProgress(a1, r1, a2, r2){
     if(!runs.length) pools.base = pools.base.filter(t => /Bienvenue/.test(t.text)), pools.s2 = pools.s3 = pools.prog = [];
     const tips = runs.length ? pickTips(pools) : pools.base.concat(pickTips({sens:pools.sens}, null, 1));
     $('tips').innerHTML = `<b>Conseils</b>` + tips.map(t => `<div class="tip"><div class="ic">${t.ic}</div><div class="tx">${t.text}${t.go ? `<br><button class="go" data-go="${t.go}"${t.len ? ` data-len="${t.len}"` : ''}>▶ ${LV[t.go].title}${t.len ? ` · ${t.len} notes` : ''}</button>` : ''}</div></div>`).join('');
-    // lien d'un conseil : l'exercice démarre directement (ni présentation, ni « Commencer »)
-    $('tips').querySelectorAll('[data-go]').forEach(b => b.onclick = () => launch(b.dataset.go, b.dataset.len ? +b.dataset.len : 0, true));
+    // lien d'un conseil : l'exercice démarre directement
+    $('tips').querySelectorAll('[data-go]').forEach(b => b.onclick = () => launch(b.dataset.go, b.dataset.len ? +b.dataset.len : 0));
   }
   let seenBefore = new Set(load(CSEEN, []));
   function chip(id){
@@ -613,14 +614,15 @@ function mergeProgress(a1, r1, a2, r2){
       h += `<p>Une note en clé de fa et une note en clé de sol, sur ${lv.pos === 'lines' ? 'les lignes' : lv.pos === 'spaces' ? 'les interlignes' : 'toute la portée'}. Lis <b>fa puis sol</b>.</p>`;
     }
     h += `<p class="mute">${lv.tip || ''}</p>`;
-    h += `<p class="mute">👁 ${lv.look} ${u} visibles</p>`;
+    const u1 = lv.duo ? 'couple' : 'note';
+    h += `<div class="goal">🗣 Dis le nom des ${lv.duo ? 'couples (fa puis sol)' : 'notes'} à voix haute, en lisant en avance : ${lv.look} ${u} visibles.<br>✅ Pour débloquer la suite : au moins 98 % du premier coup et moins de 2 s par ${u1}.<br>⭐ Pour l'étoile : 100 % et moins de 1 s par ${u1}.</div>`;
     const tries = attemptsOf(ach, runs, id);
     if(tries && tries.length) h += `<div class="tries">🔁 ${tries.length} essai${tries.length > 1 ? 's' : ''} ${isPassed(ach, id) ? 'vers l\'étoile depuis la réussite' : 'sur ce niveau'}</div>`;
     h += curveSvg(id);
     if(a.best) h += `<div class="best">Meilleur résultat : ${a.best.pct} % · ${(a.best.avg/1000).toFixed(2)} s par ${lv.duo ? 'couple' : 'note'} (${a.best.len} ${u})${a.star ? ` · ⭐ obtenue en ${a.starLen} ${u}` : a.passed ? ` · ✓ réussi en ${a.passLen} ${u}` : ''}</div>`;
     if(!open) h += `<div class="locked">🔒 ${lockReason(ach, id)}</div>`;
     const ln = LENS.find(x => x[0] === len)[1];
-    h += `<button class="launch" data-launch="${id}" ${open ? '' : 'disabled'}>${open ? `Lancer · ${ln} (${len} ${u})` : 'Verrouillé'}</button></div>`;
+    h += `<button class="launch" data-launch="${id}" ${open ? '' : 'disabled'}>${open ? `▶ Lancer · ${ln} (${len} ${u})` : 'Verrouillé'}</button></div>`;
     return h;
   }
   function branchCard(b, ids, extraCls){
@@ -646,11 +648,11 @@ function mergeProgress(a1, r1, a2, r2){
     sel = id; renderLevels();
     if(scroll){ const el = document.getElementById('lvl-' + id); if(el) el.scrollIntoView({behavior:'smooth', block:'center'}); }
   }
-  function launch(id, boostLen, direct){
+  function launch(id, boostLen){
     const lv = LV[id];
     if(!lv || !isOpen(ach, id)) return;
     const bt = lv.duo ? 'Deux mains' : (BRANCHES.find(b => b.id === lv.branch) || {}).title;
-    const cfg = {id, title:lv.title, branch:bt, len:boostLen || len, boost:!!boostLen, direct:!!direct,
+    const cfg = {id, title:lv.title, branch:bt, len:boostLen || len, boost:!!boostLen,
                  duo:lv.duo, pos:lv.pos || 'all', notes:lv.notes, tip:lv.tip, look:lv.look,
                  // pour l'écran de fin : branche, badges et Maestro
                  ctx:{branch:LEVELS.filter(l => l.branch === lv.branch).map(l => l.id), branchTitle:bt, single:SINGLE_IDS, duo:DUO_IDS}};
