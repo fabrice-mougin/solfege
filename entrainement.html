@@ -126,6 +126,15 @@
   .ccard .notes{font-size:18px;font-weight:700;margin:8px 0}
   .ccard .goal{font-size:13.5px;color:var(--mute);line-height:1.5}
   .cres{border-radius:14px;padding:12px;margin:10px 0;font-weight:600}
+  .cel{text-align:center;background:linear-gradient(#fff8de,#fff);border:1px solid #f0d98a;border-radius:16px;padding:14px 12px;margin:10px 0}
+  .cel .ce{font-size:46px;line-height:1.1;animation:pop .6s ease-out}
+  .cel.small .ce{font-size:34px}
+  .cel b{display:block;font-size:18px;margin:4px 0}
+  .cel p{margin:6px 0;line-height:1.4}
+  .cel .small{border:1px solid var(--line);background:#fff;border-radius:10px;padding:4px 9px;font-size:13px;margin-left:4px;cursor:pointer}
+  @keyframes pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.15);opacity:1}100%{transform:scale(1)}}
+  .near{background:#eef2ff;color:#2b3fa8;border-radius:12px;padding:8px 10px;font-weight:600}
+  .rec{background:#fff4cf;color:#6b4d00;border-radius:12px;padding:8px 10px;font-weight:600}
   .cres.star{background:#fff4cf;color:#6b4d00} .cres.ok{background:#d8f2e1;color:#0e6b33} .cres.no{background:#f1efe8;color:#444}
   .hhead{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
   .hf{display:flex;gap:5px}
@@ -509,6 +518,99 @@ function makeWordStream(stableMs, follow){
     skip(){ used = Math.max(used, seen.length); }
   };
 }
+
+// Parcours : badges (mêmes règles que la page du parcours) et prochain objectif
+function courseBadge(ach, ids){
+  const passed = ids.filter(id => ach[id] && ach[id].passed).length, stars = ids.filter(id => ach[id] && ach[id].star).length;
+  const all = passed === ids.length;
+  const b = {passed, stars, total:ids.length, bronze:all, silver:all && stars >= Math.ceil(ids.length/2), gold:all && stars === ids.length};
+  b.rank = b.gold ? 3 : b.silver ? 2 : b.bronze ? 1 : 0;
+  return b;
+}
+// Ce qui vient d'être décroché par une partie : étoile, branche terminée, badge, Maestro (le plus important d'abord)
+function courseEvents(before, after, id, ctx){
+  const ev = [];
+  const was = before[id] || {}, now = after[id] || {};
+  if(now.star && !was.star) ev.push({kind:'star'});
+  if(ctx && ctx.branch && ctx.branch.length > 1){
+    const done = a => ctx.branch.every(x => a[x] && a[x].passed);
+    if(done(after) && !done(before) && !(ctx.duo || []).includes(id)) ev.push({kind:'branch', title:ctx.branchTitle});
+  }
+  if(ctx && ctx.single && ctx.duo){
+    [['single', ctx.single], ['duo', ctx.duo]].forEach(([k, ids]) => {
+      if(!ids.includes(id)) return;
+      const b0 = courseBadge(before, ids), b1 = courseBadge(after, ids);
+      if(b1.rank > b0.rank) ev.push({kind:'badge', set:k, rank:b1.rank, b:b1});
+    });
+    const mae = a => courseBadge(a, ctx.single).gold && courseBadge(a, ctx.duo).gold;
+    if(mae(after) && !mae(before)) ev.push({kind:'maestro'});
+  }
+  const order = {maestro:0, badge:1, branch:2, star:3};
+  return ev.sort((x, y) => order[x.kind] - order[y.kind]);
+}
+const MEDAL = ['', '🥉 Bronze', '🥈 Argent', '🥇 Or'];
+function badgeText(e, after, ctx){
+  const duo = e.set === 'duo', u = duo ? 'Deux mains' : 'note simple', b = e.b, s = n => n > 1 ? 's' : '';
+  const head = `Badge ${['', 'bronze', 'argent', 'or'][e.rank]} ${u} !`;
+  let t = '';
+  if(e.rank === 1) t += duo ? `Tu as réussi les ${b.total} niveaux Deux mains. ` : `Tu as réussi tous les niveaux note simple. Deux mains 🎹 est débloqué ! `;
+  if(e.rank === 2) t += `${b.stars} étoiles ${u} : la moitié du chemin vers l'or. `;
+  if(e.rank === 3) t += `Toutes les étoiles ${u} : chapeau ! `;
+  let next;
+  if(e.rank === 1){ const k = Math.ceil(b.total/2) - b.stars; next = `vise les étoiles : encore ${k} ⭐ pour l'argent.`; }
+  else if(e.rank === 2){ const k = b.total - b.stars; next = `vise l'or : encore ${k} ⭐ (toutes les étoiles ${u}).`; }
+  else {
+    const other = courseBadge(after, duo ? ctx.single : ctx.duo);
+    next = other.gold ? 'tu es Maestro !' : `l'or ${duo ? 'note simple' : 'Deux mains'} pour devenir 🎼 Maestro (${other.stars}/${other.total} ⭐ pour l'instant).`;
+  }
+  return {head, icon:MEDAL[e.rank].split(' ')[0], body:t + 'Prochain objectif : ' + next};
+}
+
+// Petites musiques de récompense, d'après des œuvres du domaine public, jouées avec le piano intégré.
+// Écriture : « note:durée » en temps (noire = 1), « r » = silence, « + » = accord.
+function parseMusic(seq, start){
+  const out = []; let t = start || 0;
+  seq.trim().split(/\s+/).forEach(tok => {
+    const [n, d] = tok.split(':'), dur = parseFloat(d);
+    if(n !== 'r') n.split('+').forEach(x => out.push([noteMidi(x), t, dur]));
+    t += dur;
+  });
+  return out;
+}
+function noteMidi(x){
+  const m = x.match(/^([A-G])(#|b)?(\d)$/); if(!m) throw new Error('note ' + x);
+  return 12*(+m[3] + 1) + {C:0, D:2, E:4, F:5, G:7, A:9, B:11}[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0);
+}
+const MUSIC = {
+  bronze:{title:'Mozart, Marche turque', bpm:116, start:1,
+    rh:'B4:.25 A4:.25 G#4:.25 A4:.25 C5:.5 r:.5 D5:.25 C5:.25 B4:.25 C5:.25 E5:.5 r:.5 F5:.25 E5:.25 D#5:.25 E5:.25 '
+      +'B5:.25 A5:.25 G#5:.25 A5:.25 B5:.25 A5:.25 G#5:.25 A5:.25 C6:1 A5:.5 C6:.5 B5:.5 A5:.5 G#5:.5 A5:.5 E5:.5 F5:.5 D5:.5 C5:.5 B4:1 A4:2',
+    lh:'A2:.5 C4+E4:.5 C4+E4:.5 C4+E4:.5 A2:.5 C4+E4:.5 C4+E4:.5 C4+E4:.5 A2:.5 C4+E4:.5 C4+E4:.5 C4+E4:.5 A2:.5 C4+E4:.5 C4+E4:.5 C4+E4:.5 '
+      +'E3:.5 G#3+B3:.5 G#3+B3:.5 G#3+B3:.5 D3:.5 F3+A3:.5 F3+A3:.5 F3+A3:.5 E3:.5 G#3+D4:.5 A2+E3+A3+C4:2'},
+  silver:{title:'Vivaldi, Le Printemps', bpm:100, start:.5,
+    rh:'E5:.5 G#5:.5 G#5:.5 G#5:.5 F#5:.25 E5:.25 B5:1.5 B5:.25 A5:.25 G#5:.5 G#5:.5 G#5:.5 F#5:.25 E5:.25 B5:1.5 B5:.25 A5:.25 '
+      +'G#5:.5 A5:.25 B5:.25 A5:.5 G#5:.5 F#5:1 D#5:.5 B4:.5 E5:2',
+    lh:'E3:1 G#3+B3:1 E3:1 G#3+B3:1 E3:1 G#3+B3:1 E3:1 G#3+B3:1 E3:1 G#3+B3:1 B2:1 D#3+A3:1 E2+B2+E3+G#3:2'},
+  gold:{title:'Chopin, Nocturne op. 9 n° 2', bpm:138, start:1,
+    rh:'Bb4:1 G5:2 F5:1 G5:2 F5:1 Eb5:3 Bb4:3 G5:2 C5:1 C6:2 G5:1 Bb5:3 Ab5:3 G5:2 F5:1 Eb5:2 D5:1 Eb5:6',
+    lh:'Eb2:1 G3+Bb3:1 G3+Bb3:1 Eb2:1 G3+Bb3:1 G3+Bb3:1 Eb2:1 G3+Bb3:1 G3+Bb3:1 Eb2:1 G3+Bb3:1 G3+Bb3:1 '
+      +'C3:1 Eb3+G3:1 Eb3+G3:1 C3:1 Eb3+G3:1 Eb3+G3:1 Bb2:1 D3+Ab3:1 D3+Ab3:1 Bb2:1 D3+Ab3:1 D3+Ab3:1 '
+      +'Eb2:1 G3+Bb3:1 G3+Bb3:1 Bb2:1 D3+Ab3:1 D3+Ab3:1 Eb2+Bb2+G3+Eb4:6'},
+  maestro:{title:'Beethoven, Ode à la joie', bpm:120, start:0,
+    rh:'E5:1 E5:1 F5:1 G5:1 G5:1 F5:1 E5:1 D5:1 C5:1 C5:1 D5:1 E5:1 E5:1.5 D5:.5 D5:2 '
+      +'E5:1 E5:1 F5:1 G5:1 G5:1 F5:1 E5:1 D5:1 C5:1 C5:1 D5:1 E5:1 D5:1.5 C5:.5 C5:2',
+    lh:'C3:1 E3+G3:1 C3:1 E3+G3:1 G2:1 B2+D3:1 G2:1 B2+D3:1 C3:1 E3+G3:1 C3:1 E3+G3:1 G2:1 B2+D3:1 G2+B2+D3+F3:2 '
+      +'C3:1 E3+G3:1 C3:1 E3+G3:1 G2:1 B2+D3:1 G2:1 B2+D3:1 C3:1 E3+G3:1 C3:1 E3+G3:1 G2:1 B2+F3:1 C3+G3+C4:2'},
+  star:{title:'', bpm:150, start:0, rh:'E5:.5 G5:.5 C6:.5 E6:1.5', lh:''},
+  branch:{title:'', bpm:150, start:0, rh:'C4:.5 E4:.5 G4:.5 C5:.5 E5:.5 G5:.5 C6:.5 G5+C6+E6:2', lh:'C3+G3:3.5 C3+E3+G3:2'},
+};
+// Partition à jouer : la main droite seule pour la note simple, harmonisée à deux mains pour Deux mains et Maestro
+function musicScore(name, twoHands){
+  const m = MUSIC[name];
+  let notes = parseMusic(m.rh, 0);
+  if((twoHands || name === 'branch') && m.lh) notes = notes.concat(parseMusic(m.lh, m.start));
+  return {title:m.title, bpm:m.bpm, notes};
+}
 //#PURE-END
 
 (function(){
@@ -631,6 +733,38 @@ function makeWordStream(stableMs, follow){
     g.gain.linearRampToValueAtTime(0, t+hold+rel);
     s.connect(g); g.connect(ctx.destination);
     s.start(t); s.stop(t+hold+rel+0.05);
+    return true;
+  }
+  // Musique de récompense : contexte audio dédié (le micro est déjà coupé), échantillons transposés pour les dièses et bémols
+  let mctx = null;
+  async function playMusic(score){
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return false;
+    try{ if(mctx) mctx.close(); }catch(e){}
+    try{ mctx = new AC(); if(mctx.resume) await mctx.resume(); }catch(e){ mctx = null; return false; }
+    const c = mctx;
+    const keys = Object.keys(window.PIANO_B64 || {}).map(Number);
+    if(keys.some(k => !bufs[k])){                       // échantillons pas encore décodés (son coupé pendant la partie)
+      await Promise.all(keys.filter(k => !bufs[k]).map(async k => {
+        try{
+          const bin = atob(window.PIANO_B64[k]), u = new Uint8Array(bin.length);
+          for(let i=0;i<bin.length;i++) u[i] = bin.charCodeAt(i);
+          bufs[k] = await new Promise((res, rej) => { const pr = c.decodeAudioData(u.buffer, res, rej); if(pr && pr.catch) pr.catch(rej); });
+        }catch(e){}
+      }));
+    }
+    const have = keys.filter(k => bufs[k]);
+    if(!have.length) return false;
+    const sp = 60/score.bpm, t0 = c.currentTime + 0.12;
+    const out = c.createGain(); out.gain.value = 0.55; out.connect(c.destination);
+    score.notes.forEach(([midi, beat, dur]) => {
+      const k = have.reduce((a, b) => Math.abs(b - midi) < Math.abs(a - midi) ? b : a);
+      const rate = Math.pow(2, (midi - k)/12), t = t0 + beat*sp, hold = Math.min(dur*sp, 1.0/rate);
+      const src = c.createBufferSource(), g = c.createGain();
+      src.buffer = bufs[k]; src.playbackRate.value = rate;
+      g.gain.setValueAtTime(0.8, t); g.gain.setValueAtTime(0.8, t + hold*0.85); g.gain.linearRampToValueAtTime(0, t + hold + 0.18);
+      src.connect(g); g.connect(out); src.start(t); src.stop(t + hold + 0.25);
+    });
     return true;
   }
   // Bonne réponse : la vraie note de piano, à la hauteur exacte de la note écrite
@@ -1334,7 +1468,8 @@ function makeWordStream(stableMs, follow){
         <h1>${C.title}</h1>
         <div class="notes">${notes}</div>
         ${C.tip ? `<p class="mute" style="margin:4px 0 8px">${C.tip}</p>` : ''}
-        <div class="goal">🗣 Dis le nom des ${C.duo ? 'couples (fa puis sol)' : 'notes'} à voix haute, en lisant en avance : 4 ${u}s sont visibles.<br>
+        ${C.boost ? `<div class="cres ok" style="font-weight:400">💪 Série longue conseillée : ${C.len} ${u}s. Plus de répétitions sur des notes connues, c'est ce qui rend la lecture automatique. Courage, tu vas y arriver !</div>` : ''}
+        <div class="goal">🗣 Dis le nom des ${C.duo ? 'couples (fa puis sol)' : 'notes'} à voix haute, en lisant en avance : ${C.look || 4} ${u}s sont visibles.<br>
         ✅ Pour débloquer la suite : au moins 98 % du premier coup et moins de 2 s par ${u}.<br>
         ⭐ Pour l'étoile : 100 % et moins de 1 s par ${u}.</div>
       </div>`;
@@ -1345,20 +1480,53 @@ function makeWordStream(stableMs, follow){
     const v = courseVerdict(U.n, U.first, U.avgMs, C.len);
     // erreurs par note (pour les conseils du parcours)
     const notes = {};
-    res.forEach(r => { const k = r.clef + ':' + r.d; const e = notes[k] || (notes[k] = [0, 0]); e[0]++; if(r.errors) e[1]++; });
+    res.forEach(r => { const k = r.clef + ':' + r.d; const e = notes[k] || (notes[k] = [0, 0, 0]); e[0]++; if(r.errors) e[1]++; e[2] += Math.round(r.ms || 0); });
     const run = {id:C.id, t:Date.now(), len:C.len, n:U.n, first:U.first, pct:p, avg:Math.round(U.avgMs), complete:v.complete,
                  passed:v.passed, star:v.star, duo:o.duo, inv:o.inv, intra:o.duo ? Math.round(U.intra) : undefined, wMiss:o.wMiss, notes};
-    let saved = true;
+    let saved = true, before = {}, after = {}, tries = 0;
+    const rec = [];
     try{
       const runs = loadJSON(CRUNS, []); runs.push(run); localStorage.setItem(CRUNS, JSON.stringify(runs.slice(-400)));
-      const ach = loadJSON(CACH, {}), a = ach[C.id] || {};
+      const ach = loadJSON(CACH, {}); before = JSON.parse(JSON.stringify(ach));
+      const a = ach[C.id] || {}, since = a.passT || 0, hadStar = !!a.star;
+      // compteur d'essais : parties complètes depuis la dernière réussite (il disparaît avec l'étoile)
+      tries = hadStar ? 0 : runs.filter(r => r.id === C.id && r.complete && r.t > since).length;
+      if(v.complete && a.best && (p > a.best.pct)) rec.push(`justesse ${p} % (avant ${a.best.pct} %)`);
+      if(v.complete && p >= 90 && a.fast && run.avg < a.fast.avg) rec.push(`vitesse ${sec2(run.avg)} par ${o.unit} (avant ${sec2(a.fast.avg)})`);
       if(v.passed && !a.passed){ a.passed = true; a.passLen = C.len; a.passT = run.t; }
       if(v.star && !a.star){ a.star = true; a.starLen = C.len; a.starT = run.t; }
       if(v.complete && (!a.best || p > a.best.pct || (p === a.best.pct && run.avg < a.best.avg))) a.best = {pct:p, avg:run.avg, len:C.len, t:run.t};
+      if(v.complete && p >= 90 && (!a.fast || run.avg < a.fast.avg)) a.fast = {avg:run.avg, pct:p, len:C.len, t:run.t};
       a.runs = (a.runs || 0) + 1;
-      ach[C.id] = a; localStorage.setItem(CACH, JSON.stringify(ach));
+      ach[C.id] = a; localStorage.setItem(CACH, JSON.stringify(ach)); after = ach;
     }catch(e){ saved = false; }
     const sec = (U.avgMs/1000).toFixed(2);
+    // « Il te manquait… » : raté de peu (ou étoile ratée de peu)
+    const nErr = U.n - U.first, maxErr = U.n - Math.ceil(0.98*U.n - 1e-9), over = nErr - maxErr;
+    const gap = ms => (Math.max(0.1, Math.ceil(ms/100)/10)).toFixed(1).replace('.', ',') + ' s';
+    let near = '';
+    if(v.complete && !v.passed && over <= 2 && U.avgMs < 2600 && (over > 0 || U.avgMs >= 2000)){
+      const bits = [];
+      if(over > 0) bits.push(`${over} erreur${over > 1 ? 's' : ''} de trop`);
+      if(U.avgMs >= 2000) bits.push(`il te manquait ${gap(U.avgMs - 1999)} par ${o.unit}`);
+      near = `😮 Si près ! ${bits.join(', et ')}. Rejoue tout de suite, tant que c'est chaud.`;
+    } else if(v.passed && !v.star && nErr <= 1 && U.avgMs < 1300){
+      const bits = [];
+      if(nErr) bits.push('1 erreur de trop');
+      if(U.avgMs >= 1000) bits.push(`il te manquait ${gap(U.avgMs - 999)} par ${o.unit}`);
+      near = `😮 L'étoile était tout près : ${bits.join(', et ')}.`;
+    }
+    // Récompenses : Maestro, badge, branche terminée, étoile
+    const ev = saved ? courseEvents(before, after, C.id, C.ctx) : [];
+    let cel = '', music = null;
+    const top = ev[0];
+    if(top){
+      if(top.kind === 'maestro'){ music = musicScore('maestro', true); cel = `<div class="cel"><div class="ce">🎼</div><b>Maestro !</b><p>Or en note simple et or en Deux mains : tout le parcours est maîtrisé, avec toutes les étoiles. Bravo !</p><p>Pour le plaisir : rejoue en Acharné (100 notes), ou va dans l'entraînement libre avec 6 notes visibles.</p></div>`; }
+      else if(top.kind === 'badge'){ music = musicScore(['', 'bronze', 'silver', 'gold'][top.rank], top.set === 'duo'); const bt = badgeText(top, after, C.ctx); cel = `<div class="cel"><div class="ce">${bt.icon}</div><b>${bt.head}</b><p>${bt.body}</p></div>`; }
+      else if(top.kind === 'branch'){ music = musicScore('branch'); cel = `<div class="cel small"><div class="ce">🎉</div><b>Branche « ${top.title} » terminée !</b></div>`; }
+      else if(top.kind === 'star') music = musicScore('star');
+    }
+    if(music && music.title) cel = cel.replace(/<\/div>$/, `<p class="mute">♪ D'après ${music.title}${top.set === 'duo' || top.kind === 'maestro' ? ', à deux mains' : ''} <button class="small" id="replay">▶ Réécouter</button></p></div>`);
     let verdict;
     if(v.star) verdict = `<div class="cres star">⭐ Étoile ! 100 % et ${sec} s par ${o.unit}.</div>`;
     else if(v.passed) verdict = `<div class="cres ok">✅ Niveau réussi : la suite est débloquée. ${p} % et ${sec} s par ${o.unit}.<br><span style="font-weight:400">Pour l'étoile : 100 % et moins de 1 s par ${o.unit}.</span></div>`;
@@ -1374,7 +1542,11 @@ function makeWordStream(stableMs, follow){
     $('end').innerHTML = `<div class="card">
         <a href="parcours.html#lvl-${C.id}" style="color:var(--acc);text-decoration:none;font-size:14px">← Parcours</a>
         <h2 style="margin-top:8px">${C.title}</h2>
+        ${cel}
         ${verdict}
+        ${near ? `<p class="near">${near}</p>` : ''}
+        ${rec.length ? `<p class="rec">🏅 Record personnel : ${rec.join(' · ')}</p>` : ''}
+        ${tries && !v.passed ? `<p class="mute">🔁 Essai n° ${tries} ${after[C.id] && after[C.id].passed ? 'vers l\'étoile' : 'sur ce niveau'}</p>` : ''}
         <div class="grid2">
           <div class="kpi"><b>${U.first}/${U.n}</b><span>${o.unit}s du premier coup</span></div>
           <div class="kpi"><b>${sec} s</b><span>par ${o.unit}</span></div>
@@ -1387,14 +1559,19 @@ function makeWordStream(stableMs, follow){
       <button class="big" id="again">Rejouer ce niveau</button>
       <a class="big" href="parcours.html#lvl-${C.id}" style="display:block;text-align:center;text-decoration:none;background:#fff;color:var(--ink);border:1px solid var(--line)">Retour au parcours</a>`;
     $('again').onclick = o.back;
+    if(music){
+      if(soundOn) playMusic(music);
+      if($('replay')) $('replay').onclick = () => playMusic(music);
+    }
     window.scrollTo(0, 0);
   }
+  const sec2 = ms => (ms/1000).toFixed(2).replace('.', ',') + ' s';
 
   /* ---------- Démarrage ---------- */
   async function begin(){
     const C = COURSE;                 // niveau du parcours : tous les réglages sont imposés, rien n'est mémorisé
     const n = C ? C.len : (parseInt($('count').value, 10) || 100);
-    const look = C ? 4 : Math.min(6, Math.max(1, parseInt($('look').value, 10) || 1));
+    const look = C ? Math.min(6, C.look || 4) : Math.min(6, Math.max(1, parseInt($('look').value, 10) || 1));
     const rp = C ? 0 : Math.max(0, Math.min(50, parseInt($('review').value, 10) || 0));
     const pos = C ? (C.pos || 'all') : $('pos').value, ruler = C ? 'off' : $('ruler').value;
     const duo = C ? !!C.duo : $('voices').value === 'duo';

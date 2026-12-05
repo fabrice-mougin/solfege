@@ -75,6 +75,7 @@
   document.getElementById('prog').innerHTML = (s.passed || s.stars)
     ? `${med(s)} Note simple : ${s.passed}/${s.n} ✓ · ${s.stars} ⭐` + (s.m[0] ? ` &nbsp; ${med(d)} Deux mains : ${d.passed}/${d.n} ✓ · ${d.stars} ⭐` : '')
     : 'Pas encore commencé : 25 niveaux note simple, puis 3 niveaux Deux mains.';
+  if(s.m[2] && d.m[2]) document.getElementById('prog').innerHTML += '<br>🎼 <b>Maestro</b> : tout le parcours avec étoiles !';
 })();
 </script>
 </body>

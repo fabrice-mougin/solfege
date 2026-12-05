@@ -33,7 +33,7 @@ Que tu débutes et confondes encore le Fa et le La en clé de fa, ou que tu lise
 
 La page d'accueil propose deux chemins : le **parcours** guidé, ou l'**entraînement libre** avec tous les réglages.
 
-Le parcours se joue **à la voix** (mots parlés), avec **4 notes visibles** pour apprendre à lire en avance. On commence par deux notes seulement, Mi et Sol sur les lignes de la clé de sol, puis chaque niveau en ajoute :
+Le parcours se joue **à la voix** (mots parlés), avec **4 notes visibles** pour apprendre à lire en avance (**5** pour « Toute la gamme », **6 couples** en Deux mains : un coup de pouce pour franchir ces marches). On commence par deux notes seulement, Mi et Sol sur les lignes de la clé de sol, puis chaque niveau en ajoute :
 
 | Parcours | Niveaux |
 |---|---|
@@ -46,13 +46,29 @@ Le parcours se joue **à la voix** (mots parlés), avec **4 notes visibles** pou
 
 - 🔒 **Cadenas** : un niveau s'ouvre quand le précédent est réussi, avec **au moins 98 % du premier coup et moins de 2 s par note**. Après le premier niveau, les quatre parcours s'ouvrent en parallèle : tu choisis.
 - ⭐ **Étoile** : **100 % et moins de 1 s par note**. On peut revenir à tout moment sur un niveau pour aller la chercher.
-- 🥉🥈🥇 **Badges** : bronze quand tous les niveaux sont réussis, argent avec la moitié en étoile, or avec toutes les étoiles. Le bronze note simple ouvre le parcours **Deux mains**, avec ses propres badges (mesurés par couple).
+- 🥉🥈🥇 **Badges** : bronze quand tous les niveaux sont réussis, argent avec la moitié en étoile, or avec toutes les étoiles. Le bronze note simple ouvre le parcours **Deux mains**, avec ses propres badges (mesurés par couple). Chaque badge est fêté en musique, joué avec le piano de l'appli : Mozart (*Marche turque*) pour le bronze, Vivaldi (*Le Printemps*) pour l'argent, Chopin (*Nocturne op. 9 n° 2*) pour l'or, à une main pour la note simple, harmonisés à deux mains pour Deux mains. L'écran donne aussi le prochain objectif (« encore 9 ⭐ pour l'argent »).
+- 🎼 **Maestro** : l'or en note simple et l'or en Deux mains, avec l'*Ode à la joie* de Beethoven à deux mains.
+- 🔔 **Petits carillons** pour chaque nouvelle étoile et chaque parcours terminé.
 - **Trois longueurs** : *Léger* (20 notes), *Avancé* (50) ou *Acharné* (100).
 - 🏛 **Palais mental** : les niveaux d'interlignes montrent la figurine de chaque nouvelle note (le phare pour le Fa3, le lapin pour le La3…).
-- 💡 **Conseils** : l'appli repère tes notes souvent ratées, ta vitesse, tes inversions en Deux mains, et te propose le bon niveau à rejouer, en un clic.
+- 📉 **Ta progression** : chaque niveau affiche la courbe de ton temps moyen, essai après essai, avec les seuils de réussite et d'étoile. Même quand ça bloque, on voit que ça avance.
+- 😮 **Raté de peu ?** L'écran de fin te dit ce qui manquait (« 1 erreur de trop », « il te manquait 0,3 s par note »), et fête tes 🏅 records personnels de justesse et de vitesse.
+- 🔁 **Compteur d'essais** : le nombre de parties complètes sur un niveau depuis ta dernière réussite. Il repart à zéro à chaque niveau réussi et disparaît avec l'étoile.
 - 🔄 **Export / import** : un code à copier pour retrouver ta progression sur un autre appareil.
 
 Sans micro, pas de parcours : le but est justement de lire en disant les notes, sans le détour par les boutons. Validé sur Chrome et Firefox ; l'entraînement libre, lui, marche aussi avec des boutons.
+
+### 💡 Lis les conseils : ils changent avec toi
+
+À chaque visite, le parcours affiche **deux conseils**, tirés au hasard. Prends dix secondes pour les lire : ils rendent l'exercice plus sympa, et ils sont souvent pile ce dont tu as besoin.
+
+- **Au début**, ils repèrent tes notes souvent ratées, ta vitesse et tes inversions en Deux mains, et proposent le bon niveau à rejouer, en un clic.
+- **Après 10 essais sans progrès sur un niveau**, ils te renvoient vers un niveau plus simple (celui où se concentrent tes erreurs ou tes lenteurs) en **série plus longue** : 50 notes au lieu de 20. Le bouton lance directement cette série, sans changer ta longueur habituelle.
+- **Après 30 essais sans progrès**, la série passe à 100 notes. Si tu joues déjà en 100, le conseil est simple : **reviens demain**, le sommeil fait souvent passer le cap tout seul.
+- **Tes progrès** s'y glissent aussi : « 2,6 s → 2,2 s, continue ! ». Tant que tu progresses, on ne t'impose pas de série plus longue.
+- Et une quarantaine de **conseils de bon sens** : dormir, respirer, se détendre, anticiper comme pour lire des mots, jouer avec des amis… et surtout jouer par plaisir, pas par contrainte. Ici, pas de série de jours à tenir : tu es maître de ton temps.
+
+Chaque famille de conseils a la même chance d'être tirée, ce qui garde de la variété d'une visite à l'autre.
 
 <p align="center">
   <img src="docs/screenshots/13-parcours.png" width="300" alt="Le parcours : badges, conseils et niveaux avec cadenas et étoiles">
