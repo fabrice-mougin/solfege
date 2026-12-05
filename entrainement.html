@@ -1456,6 +1456,31 @@ function musicScore(name, twoHands){
     if(!COURSE || !COURSE.id || !(COURSE.duo || (Array.isArray(COURSE.notes) && COURSE.notes.length))) COURSE = null;
   }
   const noteName = n => NAMES[stepOf(n.d)] + (Math.floor(n.d/7) + 3);
+  // Page de présentation du niveau : affichée les 5 premières fois, ensuite l'exercice démarre directement
+  const CINTRO = 'solfege.v1.courseIntro', INTRO_MAX = 5;
+  const introSeen = () => { try{ return parseInt(localStorage.getItem(CINTRO), 10) || 0; }catch(e){ return 0; } };
+  // Le navigateur laisse-t-il démarrer le son sans nouveau geste (le clic sur « Lancer » de la page du parcours) ?
+  async function audioAllowed(){
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return false;
+    let c;
+    try{ c = new AC(); }catch(e){ return false; }
+    try{ if(c.state !== 'running') await Promise.race([c.resume(), new Promise(r => setTimeout(r, 400))]); }catch(e){}
+    const ok = c.state === 'running';
+    try{ c.close(); }catch(e){}
+    return ok;
+  }
+  function renderCourseCompact(){
+    const C = COURSE, u = C.duo ? 'couple' : 'note';
+    document.body.classList.add('course');
+    $('courseCard').innerHTML = `<div class="ccard">
+        <a href="parcours.html#lvl-${C.id}" style="color:var(--acc);text-decoration:none;font-size:14px">← Parcours</a>
+        <div style="margin-top:8px"><span class="tag">${C.branch || 'Parcours'} · ${C.len} ${u}s</span></div>
+        <h1>${C.title}</h1>
+        ${C.boost ? `<p class="mute">💪 Série longue : ${C.len} ${u}s. Courage !</p>` : ''}
+      </div>`;
+    $('courseCard').hidden = false;
+  }
   function renderCourseCard(){
     const C = COURSE;
     document.body.classList.add('course');
@@ -1472,6 +1497,7 @@ function musicScore(name, twoHands){
         <div class="goal">🗣 Dis le nom des ${C.duo ? 'couples (fa puis sol)' : 'notes'} à voix haute, en lisant en avance : ${C.look || 4} ${u}s sont visibles.<br>
         ✅ Pour débloquer la suite : au moins 98 % du premier coup et moins de 2 s par ${u}.<br>
         ⭐ Pour l'étoile : 100 % et moins de 1 s par ${u}.</div>
+        ${introSeen() === INTRO_MAX - 1 ? `<p class="mute" style="margin-top:8px">ℹ️ Dernière présentation : les prochaines fois, l'exercice démarrera directement. Les règles restent sur la page du parcours.</p>` : ''}
       </div>`;
     $('courseCard').hidden = false;
   }
@@ -1558,7 +1584,7 @@ function musicScore(name, twoHands){
       </div>
       <button class="big" id="again">Rejouer ce niveau</button>
       <a class="big" href="parcours.html#lvl-${C.id}" style="display:block;text-align:center;text-decoration:none;background:#fff;color:var(--ink);border:1px solid var(--line)">Retour au parcours</a>`;
-    $('again').onclick = o.back;
+    $('again').onclick = () => { o.back(); if(introSeen() >= INTRO_MAX){ renderCourseCompact(); begin(); } };
     if(music){
       if(soundOn) playMusic(music);
       if($('replay')) $('replay').onclick = () => playMusic(music);
@@ -1686,7 +1712,20 @@ function musicScore(name, twoHands){
   $('review').onchange = renderMemo;
   renderMemo();
   drawStaticStaff(1);
-  if(COURSE) renderCourseCard();
+  if(COURSE){
+    if(introSeen() < INTRO_MAX){
+      renderCourseCard();
+      try{ localStorage.setItem(CINTRO, String(introSeen() + 1)); }catch(e){}
+    } else {
+      renderCourseCompact();
+      $('go').hidden = true;
+      audioAllowed().then(ok => {
+        $('go').hidden = false;
+        if(ok) begin();
+        else $('startMsg').textContent = 'Touche « Commencer » : ce navigateur demande un geste pour activer le micro et le son.';
+      });
+    }
+  }
   else if(location.hash === '#parcours'){
     document.body.classList.add('course');
     $('courseCard').innerHTML = `<div class="ccard"><h1>Niveau introuvable</h1><p class="mute">Lance les niveaux depuis la page du parcours.</p><a class="big" href="parcours.html" style="display:block;text-align:center;text-decoration:none">Aller au parcours</a></div>`;
