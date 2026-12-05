@@ -1584,7 +1584,7 @@ function musicScore(name, twoHands){
       </div>
       <button class="big" id="again">Rejouer ce niveau</button>
       <a class="big" href="parcours.html#lvl-${C.id}" style="display:block;text-align:center;text-decoration:none;background:#fff;color:var(--ink);border:1px solid var(--line)">Retour au parcours</a>`;
-    $('again').onclick = () => { o.back(); if(introSeen() >= INTRO_MAX){ renderCourseCompact(); begin(); } };
+    $('again').onclick = () => { o.back(); if(introSeen() >= INTRO_MAX || COURSE.direct){ renderCourseCompact(); begin(); } };
     if(music){
       if(soundOn) playMusic(music);
       if($('replay')) $('replay').onclick = () => playMusic(music);
@@ -1713,7 +1713,7 @@ function musicScore(name, twoHands){
   renderMemo();
   drawStaticStaff(1);
   if(COURSE){
-    if(introSeen() < INTRO_MAX){
+    if(introSeen() < INTRO_MAX && !COURSE.direct){
       renderCourseCard();
       try{ localStorage.setItem(CINTRO, String(introSeen() + 1)); }catch(e){}
     } else {

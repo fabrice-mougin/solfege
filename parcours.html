@@ -87,7 +87,6 @@
   .curve{margin-top:8px}
   .curve svg{width:100%;height:auto;display:block}
   .curve .cap{font-size:12.5px;color:var(--mute)}
-  .launch.alt{background:#fff;color:var(--acc);border:1px solid #c5cff5;padding:9px;font-size:14px;margin-top:6px}
   /* export */
   details{margin-top:22px}
   summary{cursor:pointer;font-weight:700}
@@ -478,7 +477,7 @@ function mergeProgress(a1, r1, a2, r2){
   const save = (k, v) => { try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } };
   let ach = load(CACH, {}), runs = load(CRUNS, []);
   let len = [20, 50, 100].includes(load(CLEN, 20)) ? load(CLEN, 20) : 20;
-  let sel = null, boost = null;   // boost : série plus longue conseillée {id, len}
+  let sel = null;
   const LENS = [[20, 'Léger'], [50, 'Avancé'], [100, 'Acharné']];
 
   /* ---------- Dessins ---------- */
@@ -535,8 +534,9 @@ function mergeProgress(a1, r1, a2, r2){
     const pools = advicePools(ach, runs, Date.now(), len);
     if(!runs.length) pools.base = pools.base.filter(t => /Bienvenue/.test(t.text)), pools.s2 = pools.s3 = pools.prog = [];
     const tips = runs.length ? pickTips(pools) : pools.base.concat(pickTips({sens:pools.sens}, null, 1));
-    $('tips').innerHTML = `<b>Conseils</b>` + tips.map(t => `<div class="tip"><div class="ic">${t.ic}</div><div class="tx">${t.text}${t.go ? `<br><button class="go" data-go="${t.go}"${t.len ? ` data-len="${t.len}"` : ''}>${LV[t.go].title}${t.len ? ` · ${t.len} notes` : ''} →</button>` : ''}</div></div>`).join('');
-    $('tips').querySelectorAll('[data-go]').forEach(b => b.onclick = () => { boost = b.dataset.len ? {id:b.dataset.go, len:+b.dataset.len} : null; openLevel(b.dataset.go, true); });
+    $('tips').innerHTML = `<b>Conseils</b>` + tips.map(t => `<div class="tip"><div class="ic">${t.ic}</div><div class="tx">${t.text}${t.go ? `<br><button class="go" data-go="${t.go}"${t.len ? ` data-len="${t.len}"` : ''}>▶ ${LV[t.go].title}${t.len ? ` · ${t.len} notes` : ''}</button>` : ''}</div></div>`).join('');
+    // lien d'un conseil : l'exercice démarre directement (ni présentation, ni « Commencer »)
+    $('tips').querySelectorAll('[data-go]').forEach(b => b.onclick = () => launch(b.dataset.go, b.dataset.len ? +b.dataset.len : 0, true));
   }
   let seenBefore = new Set(load(CSEEN, []));
   function chip(id){
@@ -592,10 +592,7 @@ function mergeProgress(a1, r1, a2, r2){
     if(a.best) h += `<div class="best">Meilleur résultat : ${a.best.pct} % · ${(a.best.avg/1000).toFixed(2)} s par ${lv.duo ? 'couple' : 'note'} (${a.best.len} ${u})${a.star ? ` · ⭐ obtenue en ${a.starLen} ${u}` : a.passed ? ` · ✓ réussi en ${a.passLen} ${u}` : ''}</div>`;
     if(!open) h += `<div class="locked">🔒 ${lockReason(ach, id)}</div>`;
     const ln = LENS.find(x => x[0] === len)[1];
-    if(open && boost && boost.id === id && boost.len !== len){
-      h += `<button class="launch" data-launch="${id}" data-len="${boost.len}">💪 Lancer en série longue (${boost.len} ${u})</button>`;
-      h += `<button class="launch alt" data-launch="${id}">ou garder ${len} ${u}</button></div>`;
-    } else h += `<button class="launch" data-launch="${id}" ${open ? '' : 'disabled'}>${open ? `Lancer · ${ln} (${len} ${u})` : 'Verrouillé'}</button></div>`;
+    h += `<button class="launch" data-launch="${id}" ${open ? '' : 'disabled'}>${open ? `Lancer · ${ln} (${len} ${u})` : 'Verrouillé'}</button></div>`;
     return h;
   }
   function branchCard(b, ids, extraCls){
@@ -612,7 +609,7 @@ function mergeProgress(a1, r1, a2, r2){
     const duoOpen = badgeOf(ach, SINGLE_IDS).bronze;
     $('duo').innerHTML = (duoOpen ? '' : `<p class="mute">🔒 Se débloque avec le badge bronze note simple. Les trois niveaux s'ouvrent alors ensemble ; mêmes règles, mesurées par couple.</p>`)
       + branchCard({id:'P', title:'Deux mains', clef:'duo'}, DUO_IDS, duoOpen ? '' : 'duo-lock');
-    document.querySelectorAll('.lv').forEach(b => b.onclick = () => { sel = sel === b.dataset.id ? null : b.dataset.id; boost = null; renderLevels(); });
+    document.querySelectorAll('.lv').forEach(b => b.onclick = () => { sel = sel === b.dataset.id ? null : b.dataset.id; renderLevels(); });
     document.querySelectorAll('[data-launch]').forEach(b => b.onclick = () => launch(b.dataset.launch, b.dataset.len ? +b.dataset.len : 0));
   }
   function renderAll(){ renderBadges(); renderLen(); renderTips(); renderLevels(); }
@@ -621,11 +618,11 @@ function mergeProgress(a1, r1, a2, r2){
     sel = id; renderLevels();
     if(scroll){ const el = document.getElementById('lvl-' + id); if(el) el.scrollIntoView({behavior:'smooth', block:'center'}); }
   }
-  function launch(id, boostLen){
+  function launch(id, boostLen, direct){
     const lv = LV[id];
     if(!lv || !isOpen(ach, id)) return;
     const bt = lv.duo ? 'Deux mains' : (BRANCHES.find(b => b.id === lv.branch) || {}).title;
-    const cfg = {id, title:lv.title, branch:bt, len:boostLen || len, boost:!!boostLen,
+    const cfg = {id, title:lv.title, branch:bt, len:boostLen || len, boost:!!boostLen, direct:!!direct,
                  duo:lv.duo, pos:lv.pos || 'all', notes:lv.notes, tip:lv.tip, look:lv.look,
                  // pour l'écran de fin : branche, badges et Maestro
                  ctx:{branch:LEVELS.filter(l => l.branch === lv.branch).map(l => l.id), branchTitle:bt, single:SINGLE_IDS, duo:DUO_IDS}};

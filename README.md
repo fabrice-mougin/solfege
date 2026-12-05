@@ -50,7 +50,7 @@ Le parcours se joue **à la voix** (mots parlés), avec **4 notes visibles** pou
 - 🎼 **Maestro** : l'or en note simple et l'or en Deux mains, avec l'*Ode à la joie* de Beethoven à deux mains.
 - 🔔 **Petits carillons** pour chaque nouvelle étoile et chaque parcours terminé.
 - **Trois longueurs** : *Léger* (20 notes), *Avancé* (50) ou *Acharné* (100).
-- ▶️ **Démarrage direct** : la page de présentation d'un niveau (règles, astuce) s'affiche les 5 premières fois ; ensuite, « Lancer » démarre directement l'exercice.
+- ▶️ **Démarrage direct** : la page de présentation d'un niveau (règles, astuce) s'affiche les 5 premières fois ; ensuite, « Lancer » démarre directement l'exercice. Les liens des conseils, eux, lancent toujours l'exercice directement.
 - 🏛 **Palais mental** : les niveaux d'interlignes montrent la figurine de chaque nouvelle note (le phare pour le Fa3, le lapin pour le La3…).
 - 📉 **Ta progression** : chaque niveau affiche la courbe de ton temps moyen, essai après essai, avec les seuils de réussite et d'étoile. Même quand ça bloque, on voit que ça avance.
 - 😮 **Raté de peu ?** L'écran de fin te dit ce qui manquait (« 1 erreur de trop », « il te manquait 0,3 s par note »), et fête tes 🏅 records personnels de justesse et de vitesse.
