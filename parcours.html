@@ -66,7 +66,19 @@
   .lv .mk.ck{right:-6px;top:-7px;width:20px;height:20px;border-radius:50%;background:var(--ok);border:2px solid #fff;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 2px #0002}
   .lv .mk.ck svg{width:12px;height:12px}
   .lv .new{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);font-size:9.5px;font-weight:700;background:var(--acc);color:#fff;border-radius:6px;padding:0 4px;white-space:nowrap}
-  .detail{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
+  .detail{margin-top:12px;border:2px solid var(--line);border-radius:14px;padding:10px 10px 12px}
+  /* cadre de la fiche : couleur selon l'état du niveau */
+  .detail.st-open{border-color:#c5cff5}
+  .detail.st-pass{border-color:#1a9b4b}
+  .detail.st-star{border-color:#d4a017;background:#fffcf0}
+  .detail.st-lock{border-color:#e2ded2;border-style:dashed}
+  .detail.st-pass svg.staff{border-color:#9fd5b3}
+  .detail.st-star svg.staff{border-color:#ecd27a}
+  .detail .st{font-size:12px;font-weight:600;border-radius:8px;padding:1px 7px;margin-left:6px;vertical-align:2px;white-space:nowrap}
+  .st-open .st{background:#eef1fd;color:#2b3fa8}
+  .st-pass .st{background:#e3f5e9;color:#0e6b33}
+  .st-star .st{background:#fff1c4;color:#6b4d00}
+  .st-lock .st{background:#f1efe8;color:#77746b}
   .detail h3{font-size:16px;margin:0 0 4px}
   .detail .nl{font-size:16px;font-weight:600;margin:4px 0}
   .detail .nl .nw{color:var(--acc)}
@@ -77,6 +89,11 @@
   .fig span{font-size:13px;line-height:1.3}
   .fig b{display:block}
   .launch{display:block;width:100%;margin-top:10px;padding:13px;border:0;border-radius:14px;background:var(--acc);color:#fff;font-size:16px;font-weight:700}
+  .lrow{display:flex;gap:8px;align-items:stretch;margin-top:10px}
+  .lrow .launch{margin-top:0;flex:1}
+  .dcb{flex:0 0 64px;border:2px solid #c0392b;background:#fff5f2;color:#a3261a;border-radius:14px;font-size:20px;line-height:1.1;padding:4px 2px;font-weight:700}
+  .dcb small{display:block;font-size:10.5px;font-weight:700}
+  .dch{font-size:12.5px;margin:6px 0 0}
   .launch[disabled]{background:#c9c6bc;cursor:default}
   .detail .goal{font-size:13.5px;line-height:1.55;background:#f4f2ea;border-radius:12px;padding:8px 10px;margin:6px 0}
   .best{font-size:13.5px;color:var(--mute);margin-top:6px}
@@ -600,7 +617,8 @@ function mergeProgress(a1, r1, a2, r2){
   function detailHtml(id){
     const lv = LV[id], open = isOpen(ach, id), a = ach[id] || {};
     const u = lv.duo ? 'couples' : 'notes';
-    let h = `<div class="detail" id="lvl-${id}"><h3>${lv.title}</h3>`;
+    const st = !open ? ['lock', '🔒 verrouillé'] : a.star ? ['star', '⭐ étoile'] : a.passed ? ['pass', '✓ réussi'] : ['open', 'à réussir'];
+    let h = `<div class="detail st-${st[0]}" id="lvl-${id}"><h3>${lv.title}<span class="st">${st[1]}</span></h3>`;
     if(!lv.duo){
       const newK = new Set(lv.newNotes.map(key));
       const ns = lv.notes.slice().sort((x, y) => x.d - y.d);
@@ -622,7 +640,14 @@ function mergeProgress(a1, r1, a2, r2){
     if(a.best) h += `<div class="best">Meilleur résultat : ${a.best.pct} % · ${(a.best.avg/1000).toFixed(2)} s par ${lv.duo ? 'couple' : 'note'} (${a.best.len} ${u})${a.star ? ` · ⭐ obtenue en ${a.starLen} ${u}` : a.passed ? ` · ✓ réussi en ${a.passLen} ${u}` : ''}</div>`;
     if(!open) h += `<div class="locked">🔒 ${lockReason(ach, id)}</div>`;
     const ln = LENS.find(x => x[0] === len)[1];
-    h += `<button class="launch" data-launch="${id}" ${open ? '' : 'disabled'}>${open ? `▶ Lancer · ${ln} (${len} ${u})` : 'Verrouillé'}</button></div>`;
+    // Da capo : seulement en Acharné (100), sur un niveau ouvert dont l'étoile n'est pas encore décrochée
+    const dc = open && len === 100 && !a.star;
+    const lb = `<button class="launch" data-launch="${id}" ${open ? '' : 'disabled'}>${open ? `▶ Lancer · ${ln} (${len} ${u})` : 'Verrouillé'}</button>`;
+    if(dc){
+      const mx = a.passed ? 0 : len - Math.ceil(0.98*len - 1e-9);
+      h += `<div class="lrow">${lb}<button class="dcb" data-dacapo="${id}" aria-label="Da capo" title="Da capo">🔁<small>Da capo</small></button></div>`;
+      h += `<p class="mute dch">🔁 <b>Da capo</b> : ${a.passed ? 'à la 1ʳᵉ erreur' : `à la ${mx + 1}ᵉ erreur`}, la série reprend toute seule depuis le début, jusqu'${a.passed ? 'à l\'étoile' : 'au vert'}.</p></div>`;
+    } else h += lb + '</div>';
     return h;
   }
   function branchCard(b, ids, extraCls){
@@ -641,6 +666,7 @@ function mergeProgress(a1, r1, a2, r2){
       + branchCard({id:'P', title:'Deux mains', clef:'duo'}, DUO_IDS, duoOpen ? '' : 'duo-lock');
     document.querySelectorAll('.lv').forEach(b => b.onclick = () => { sel = sel === b.dataset.id ? null : b.dataset.id; renderLevels(); });
     document.querySelectorAll('[data-launch]').forEach(b => b.onclick = () => launch(b.dataset.launch, b.dataset.len ? +b.dataset.len : 0));
+    document.querySelectorAll('[data-dacapo]').forEach(b => b.onclick = () => launch(b.dataset.dacapo, 0, true));
   }
   function renderAll(){ renderBadges(); renderLen(); renderTips(); renderLevels(); }
   function openLevel(id, scroll){
@@ -648,11 +674,11 @@ function mergeProgress(a1, r1, a2, r2){
     sel = id; renderLevels();
     if(scroll){ const el = document.getElementById('lvl-' + id); if(el) el.scrollIntoView({behavior:'smooth', block:'center'}); }
   }
-  function launch(id, boostLen){
+  function launch(id, boostLen, dacapo){
     const lv = LV[id];
     if(!lv || !isOpen(ach, id)) return;
     const bt = lv.duo ? 'Deux mains' : (BRANCHES.find(b => b.id === lv.branch) || {}).title;
-    const cfg = {id, title:lv.title, branch:bt, len:boostLen || len, boost:!!boostLen,
+    const cfg = {id, title:lv.title, branch:bt, len:boostLen || len, boost:!!boostLen, dacapo:!!dacapo,
                  duo:lv.duo, pos:lv.pos || 'all', notes:lv.notes, tip:lv.tip, look:lv.look,
                  // pour l'écran de fin : branche, badges et Maestro
                  ctx:{branch:LEVELS.filter(l => l.branch === lv.branch).map(l => l.id), branchTitle:bt, single:SINGLE_IDS, duo:DUO_IDS}};

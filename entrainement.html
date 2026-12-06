@@ -133,6 +133,7 @@
   .cel p{margin:6px 0;line-height:1.4}
   .cel .small{border:1px solid var(--line);background:#fff;border-radius:10px;padding:4px 9px;font-size:13px;margin-left:4px;cursor:pointer}
   @keyframes pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.15);opacity:1}100%{transform:scale(1)}}
+  .dccount{font-size:44px;font-weight:800;color:var(--acc);margin:6px 0 4px}
   .near{background:#eef2ff;color:#2b3fa8;border-radius:12px;padding:8px 10px;font-weight:600}
   .rec{background:#fff4cf;color:#6b4d00;border-radius:12px;padding:8px 10px;font-weight:600}
   .cres.star{background:#fff4cf;color:#6b4d00} .cres.ok{background:#d8f2e1;color:#0e6b33} .cres.no{background:#f1efe8;color:#444}
@@ -601,6 +602,9 @@ const MUSIC = {
       +'E5:1 E5:1 F5:1 G5:1 G5:1 F5:1 E5:1 D5:1 C5:1 C5:1 D5:1 E5:1 D5:1.5 C5:.5 C5:2',
     lh:'C3:1 E3+G3:1 C3:1 E3+G3:1 G2:1 B2+D3:1 G2:1 B2+D3:1 C3:1 E3+G3:1 C3:1 E3+G3:1 G2:1 B2+D3:1 G2+B2+D3+F3:2 '
       +'C3:1 E3+G3:1 C3:1 E3+G3:1 G2:1 B2+D3:1 G2:1 B2+D3:1 C3:1 E3+G3:1 C3:1 E3+G3:1 G2:1 B2+F3:1 C3+G3+C4:2'},
+  dacapo:{title:'Mozart, Petite musique de nuit', bpm:132, start:0,
+    rh:'G4:1 r:.5 D4:.5 G4:1 r:.5 D4:.5 G4:.5 D4:.5 G4:.5 B4:.5 D5:2 C5:1 r:.5 A4:.5 C5:1 r:.5 A4:.5 C5:.5 A4:.5 F#4:.5 A4:.5 D4:2 G4:3',
+    lh:'G2+G3:1 r:.5 D3:.5 G2+G3:1 r:.5 D3:.5 G2:.5 B2:.5 D3:.5 G3:.5 B2+D3:2 D3+F#3:1 r:.5 D3:.5 D3+F#3:1 r:.5 D3:.5 D3+F#3:2 D2+A2+C3:2 G2+D3+G3+B3:3'},
   star:{title:'', bpm:150, start:0, rh:'E5:.5 G5:.5 C6:.5 E6:1.5', lh:''},
   branch:{title:'', bpm:150, start:0, rh:'C4:.5 E4:.5 G4:.5 C5:.5 E5:.5 G5:.5 C6:.5 G5+C6+E6:2', lh:'C3+G3:3.5 C3+E3+G3:2'},
 };
@@ -1227,6 +1231,12 @@ function musicScore(name, twoHands){
       if(inverted) S.inv++;
     }
     S.curErrors++; S.totalErr++;
+    if(S.course && DC.on && S.curErrors === 1){      // Da capo : une note (ou un couple) de plus ratée du premier coup
+      S.missed = (S.missed || 0) + 1;
+      if(S.missed > DC.maxErr) setTimeout(() => dacapoAbort(DC.target === 'star'
+        ? 'Une erreur : l\'étoile demande 100 % du premier coup.'
+        : `${S ? S.missed : DC.maxErr + 1}ᵉ erreur : la réussite en permet ${DC.maxErr} au plus.`), 0);
+    }
     S.muteUntil = soundOn ? performance.now() + 350 : 0;   // le micro ignore le petit son d'erreur
     $('errc').textContent = S.totalErr;
     playWrong();
@@ -1455,6 +1465,43 @@ function musicScore(name, twoHands){
     try{ COURSE = JSON.parse(localStorage.getItem(CRUN) || 'null'); }catch(e){ COURSE = null; }
     if(!COURSE || !COURSE.id || !(COURSE.duo || (Array.isArray(COURSE.notes) && COURSE.notes.length))) COURSE = null;
   }
+  // Da capo : à l'erreur de trop pour l'objectif (vert, puis étoile), la série reprend depuis le début, toute seule
+  const DC = {on:false, target:'pass', maxErr:0, attempt:1, best:0};
+  if(COURSE && COURSE.dacapo){
+    const a = (loadJSON(CACH, {}) || {})[COURSE.id] || {};
+    if(!a.star){
+      DC.on = true; DC.target = a.passed ? 'star' : 'pass';
+      DC.maxErr = DC.target === 'star' ? 0 : COURSE.len - Math.ceil(0.98*COURSE.len - 1e-9);
+    }
+  }
+  const DACAPO_DEF = '<i>Da capo</i> (italien, « depuis la tête ») : indication écrite sur une partition qui demande de reprendre le morceau depuis le début. On l\'abrège D.C.';
+  function dacapoAbort(why){
+    if(!S) return;
+    S.locked = true; S.wIgnore = true;
+    const done = S.duo ? S.pairs.length : S.res.length;
+    DC.best = Math.max(DC.best, done);
+    setTimeout(() => {
+      if(!S) return;
+      S = null; stopAudio(); releaseAwake();
+      DC.attempt++;
+      const u = COURSE.duo ? 'couple' : 'note';
+      $('game').hidden = true; $('end').hidden = false;
+      $('end').innerHTML = `<div class="card"><div class="cel small"><div class="ce">🔁</div><b>Da capo !</b>
+          <p>${why}</p><p>On reprend depuis le début. <b>Tentative n° ${DC.attempt}</b></p>
+          <p class="mute">Meilleure tentative : ${DC.best} ${u}${DC.best > 1 ? 's' : ''} sur ${COURSE.len} · objectif ${DC.target === 'star' ? '⭐ étoile' : 'vert (réussite)'}</p>
+          <div class="dccount" id="dcCount">2</div></div>
+          <button class="ghost small" id="dcStop" style="width:100%">Arrêter le Da capo</button></div>`;
+      let k = 2;
+      const iv = setInterval(() => {
+        k--;
+        if(k > 0){ $('dcCount').textContent = k; return; }
+        clearInterval(iv);
+        $('end').hidden = true; renderCourseCompact(); begin();
+      }, 1000);
+      $('dcStop').onclick = () => { clearInterval(iv); DC.on = false; location.href = 'parcours.html#lvl-' + COURSE.id; };
+      window.scrollTo(0, 0);
+    }, soundOn ? 450 : 150);
+  }
   const noteName = n => NAMES[stepOf(n.d)] + (Math.floor(n.d/7) + 3);
   // Niveau du parcours : pas de page de présentation, l'exercice démarre dès l'arrivée (les règles sont sur la fiche du niveau)
   // Le navigateur laisse-t-il démarrer le son sans nouveau geste (le clic sur « Lancer » de la page du parcours) ?
@@ -1475,6 +1522,7 @@ function musicScore(name, twoHands){
         <a href="parcours.html#lvl-${C.id}" style="color:var(--acc);text-decoration:none;font-size:14px">← Parcours</a>
         <div style="margin-top:8px"><span class="tag">${C.branch || 'Parcours'} · ${C.len} ${u}s</span></div>
         <h1>${C.title}</h1>
+        ${DC.on ? `<p class="mute">🔁 <b>Da capo</b> · tentative n° ${DC.attempt} · objectif ${DC.target === 'star' ? '⭐ étoile : 1ʳᵉ erreur = on reprend' : `vert : ${DC.maxErr + 1}ᵉ erreur = on reprend`}</p>` : ''}
         ${C.boost ? `<p class="mute">💪 Série longue conseillée : ${C.len} ${u}s. Plus de répétitions sur des notes connues, c'est ce qui rend la lecture automatique. Courage !</p>` : ''}
       </div>`;
     $('courseCard').hidden = false;
@@ -1482,11 +1530,23 @@ function musicScore(name, twoHands){
   function loadJSON(k, d){ try{ const v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; }catch(e){ return d; } }
   function finishCourse(C, U, p, res, o){
     const v = courseVerdict(U.n, U.first, U.avgMs, C.len);
+    let dcWin = 0;
+    if(DC.on){
+      const ok = DC.target === 'star' ? v.star : v.passed;
+      if(!ok){                                   // série complète mais trop lente (ou trop d'erreurs) : da capo aussi
+        S = {locked:true, wIgnore:true, res:[], pairs:[], duo:C.duo};
+        const lim = DC.target === 'star' ? 1000 : 2000;
+        DC.best = Math.max(DC.best, U.n);
+        return dacapoAbort(U.avgMs >= lim ? `Les ${U.n} ${o.unit}s, mais ${(U.avgMs/1000).toFixed(2).replace('.', ',')} s par ${o.unit} : il faut moins de ${lim/1000} s.` : `Les ${U.n} ${o.unit}s, mais ${p} % du premier coup.`);
+      }
+      dcWin = DC.attempt; DC.on = false;
+      try{ const r = JSON.parse(localStorage.getItem(CRUN)); delete r.dacapo; localStorage.setItem(CRUN, JSON.stringify(r)); COURSE.dacapo = false; }catch(e){}
+    }
     // erreurs par note (pour les conseils du parcours)
     const notes = {};
     res.forEach(r => { const k = r.clef + ':' + r.d; const e = notes[k] || (notes[k] = [0, 0, 0]); e[0]++; if(r.errors) e[1]++; e[2] += Math.round(r.ms || 0); });
     const run = {id:C.id, t:Date.now(), len:C.len, n:U.n, first:U.first, pct:p, avg:Math.round(U.avgMs), complete:v.complete,
-                 passed:v.passed, star:v.star, duo:o.duo, inv:o.inv, intra:o.duo ? Math.round(U.intra) : undefined, wMiss:o.wMiss, notes};
+                 passed:v.passed, star:v.star, duo:o.duo, inv:o.inv, intra:o.duo ? Math.round(U.intra) : undefined, wMiss:o.wMiss, notes, dacapo:dcWin || undefined};
     let saved = true, before = {}, after = {}, tries = 0;
     const rec = [];
     try{
@@ -1530,7 +1590,13 @@ function musicScore(name, twoHands){
       else if(top.kind === 'branch'){ music = musicScore('branch'); cel = `<div class="cel small"><div class="ce">🎉</div><b>Branche « ${top.title} » terminée !</b></div>`; }
       else if(top.kind === 'star') music = musicScore('star');
     }
-    if(music && music.title) cel = cel.replace(/<\/div>$/, `<p class="mute">♪ D'après ${music.title}${top.set === 'duo' || top.kind === 'maestro' ? ', à deux mains' : ''} <button class="small" id="replay">▶ Réécouter</button></p></div>`);
+    // Réussite en Da capo : sa propre musique (sauf badge ou Maestro) et la définition du terme
+    if(dcWin){
+      const big = top && (top.kind === 'badge' || top.kind === 'maestro');
+      if(!big){ music = musicScore('dacapo', C.duo); cel = ''; }
+      cel += `<div class="cel"><div class="ce">🔁</div><b>${v.star ? '⭐ Étoile' : '✓ Réussi'} en Da capo, à la tentative n° ${dcWin} !</b><p class="mute" style="font-size:14px">${DACAPO_DEF}</p></div>`;
+    }
+    if(music && music.title) cel = cel.replace(/<\/div>$/, `<p class="mute">♪ D'après ${music.title}${top && top.set === 'duo' || (top && top.kind === 'maestro') || (dcWin && C.duo) ? ', à deux mains' : ''} <button class="small" id="replay">▶ Réécouter</button></p></div>`);
     let verdict;
     if(v.star) verdict = `<div class="cres star">⭐ Étoile ! 100 % et ${sec} s par ${o.unit}.</div>`;
     else if(v.passed) verdict = `<div class="cres ok">✅ Niveau réussi : la suite est débloquée. ${p} % et ${sec} s par ${o.unit}.<br><span style="font-weight:400">Pour l'étoile : 100 % et moins de 1 s par ${o.unit}.</span></div>`;
@@ -1683,7 +1749,7 @@ function musicScore(name, twoHands){
   paintRuler();
   $('keys').addEventListener('click', e => { const b = e.target.closest('button'); if(b) answer(+b.dataset.s); });
   $('go').onclick = begin;
-  $('stop').onclick = () => { if(S) finish(); };
+  $('stop').onclick = () => { if(S){ DC.on = false; finish(); } };
   paintSound();
   try{ const l = localStorage.getItem(LKEY); if(l && /^[1-6]$/.test(l)) $('look').value = l; }catch(e){}
   try{ const r = localStorage.getItem(RPKEY); if(r && /^(0|10|20|30|50)$/.test(r)) $('review').value = r; }catch(e){}

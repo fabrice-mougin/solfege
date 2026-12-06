@@ -53,6 +53,8 @@ Le parcours se joue **à la voix** (mots parlés), avec **4 notes visibles** pou
 - 🔔 **Petits carillons** pour chaque nouvelle étoile et chaque parcours terminé.
 - **Trois longueurs** : *Léger* (20 notes), *Avancé* (50) ou *Acharné* (100).
 - ▶️ **Un clic pour jouer** : la fiche du niveau rappelle les règles ; « Lancer » démarre directement l'exercice, comme les liens des conseils.
+- 🎨 **Le cadre de la fiche** indique l'état du niveau : or pour une étoile, vert pour un niveau réussi, bleu pour un niveau à réussir, pointillés pour un niveau verrouillé.
+- 🔁 **Da capo** (en Acharné, 100 notes) : un petit bouton à côté de « Lancer » pour les vrais acharnés. Dès que l'objectif devient impossible (la 3ᵉ erreur quand on vise le vert, la 1ʳᵉ quand on vise l'étoile, ou une moyenne trop lente à la fin), la série reprend toute seule depuis le début, sans toucher l'écran, jusqu'à la réussite. Seule la tentative réussie entre dans l'historique ; ensuite, « Lancer » redevient un Acharné normal. *Da capo*, en italien « depuis la tête », est l'indication qui demande sur une partition de reprendre le morceau depuis le début.
 - 🏛 **Palais mental** : les niveaux d'interlignes montrent la figurine de chaque nouvelle note (le phare pour le Fa3, le lapin pour le La3…).
 - 📉 **Ta progression** : chaque niveau affiche la courbe de ton temps moyen, essai après essai, avec les seuils de réussite et d'étoile. Même quand ça bloque, on voit que ça avance.
 - 😮 **Raté de peu ?** L'écran de fin te dit ce qui manquait (« 1 erreur de trop », « il te manquait 0,3 s par note »), et fête tes 🏅 records personnels de justesse et de vitesse.
