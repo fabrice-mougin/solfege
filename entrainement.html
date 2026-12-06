@@ -160,6 +160,8 @@
     table{font-size:12.5px}
   }
 </style>
+<link rel="manifest" href="manifest.json">
+<script>if('serviceWorker' in navigator && /^https:|^http:\/\/localhost/.test(location.href)) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
 </head>
 <body>
 <div class="wrap">
@@ -820,6 +822,7 @@ function musicScore(name, twoHands){
   const SILENCE_RMS = 0.012, SILENCE_MS = 300, STABLE_MS = 200;
   let vModel = null, wctx = null, wnode = null, wmedia = null, wrec = null, wstream = null;
 
+  const MODEL_OK = 'solfege.v1.modelOk';
   function loadVoskLib(){
     return new Promise((res, rej) => {
       if(window.Vosk) return res();
@@ -833,7 +836,10 @@ function musicScore(name, twoHands){
     if(vModel) return vModel;
     await loadVoskLib();
     const h = await fetch(VOSK_MODEL, {method:'HEAD', cache:'no-store'}).catch(() => null);
-    if(!h || !h.ok) throw new Error(`modèle « model.tar.gz » introuvable à côté de la page (HTTP ${h ? h.status : 'réseau'}).`);
+    // hors connexion : le modèle déjà chargé une fois est gardé par le navigateur (IndexedDB), on continue
+    let known = false; try{ known = localStorage.getItem(MODEL_OK) === VOSK_MODEL; }catch(e){}
+    if(!h && !known){ const e = new Error('pas de connexion, et le modèle de reconnaissance n\'a encore jamais été téléchargé sur cet appareil : ouvre l\'appli une fois avec Internet.'); e.offline = true; throw e; }
+    if(h && !h.ok) throw new Error(`modèle « model.tar.gz » introuvable à côté de la page (HTTP ${h.status}).`);
     const t0 = performance.now(), iv = setInterval(() => onTick && onTick(Math.round((performance.now()-t0)/1000)), 500);
     try{
       vModel = await Promise.race([
@@ -841,6 +847,7 @@ function musicScore(name, twoHands){
         new Promise((_, rej) => setTimeout(() => rej(new Error('le modèle ne s\'est pas chargé en 3 minutes.')), 180000))
       ]);
     } finally { clearInterval(iv); }
+    try{ localStorage.setItem(MODEL_OK, VOSK_MODEL); }catch(e){}
     return vModel;
   }
 
@@ -1671,6 +1678,10 @@ function musicScore(name, twoHands){
       }catch(e){
         stopWords();
         $('go').disabled = false;
+        if(C && e && e.offline){
+          $('startMsg').innerHTML = `<span class="err"><b>📶 Pas de connexion.</b> La reconnaissance vocale n'a encore jamais été chargée sur cet appareil : ouvre le parcours une fois avec Internet, ensuite il marchera aussi hors connexion.</span>`;
+          return;
+        }
         if(C){                      // pas de micro, pas de parcours
           $('startMsg').innerHTML = `<span class="err"><b>Pas de micro, pas de parcours.</b> Le parcours se joue uniquement à la voix : dire le nom des notes garde l'attention sur la partition, alors qu'appuyer sur des boutons ralentit trop pour mesurer une lecture fiable. Autorise le micro pour ce site, avec un navigateur qui le permet : le parcours est validé sur <b>Chrome</b> et <b>Firefox</b>, en https. (${e && e.message ? e.message : e})</span>`;
           return;

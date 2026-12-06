@@ -35,6 +35,8 @@
   .foot{margin-top:26px;font-size:12px;color:var(--mute);text-align:center;line-height:1.6}
   .foot a{color:inherit}
 </style>
+<link rel="manifest" href="manifest.json">
+<script>if('serviceWorker' in navigator && /^https:|^http:\/\/localhost/.test(location.href)) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
 </head>
 <body>
 <div class="wrap">

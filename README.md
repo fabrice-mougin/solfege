@@ -209,7 +209,19 @@ Tous les réglages sont mémorisés. L'écran reste allumé pendant une partie.
 
 ## 📱 Utilisation
 
-Le plus simple : ouvre **https://fabrice-mougin.github.io/solfege/** sur ton téléphone. Pour l'avoir comme une appli, utilise « Ajouter à l'écran d'accueil » dans le menu du navigateur.
+Le plus simple : ouvre **https://fabrice-mougin.github.io/solfege/** sur ton téléphone.
+
+### 📲 L'installer comme une appli
+
+Dans Chrome, ouvre le menu ⋮ puis **« Installer l'application »** (ou **« Ajouter à l'écran d'accueil »**). Une icône clé de sol apparaît sur ton écran d'accueil : l'appli s'ouvre en plein écran, sans barre d'adresse. Sur iPhone, c'est le bouton Partager puis « Sur l'écran d'accueil ». Ta progression ne change pas : elle reste dans le navigateur.
+
+### ✈️ Sans connexion Internet
+
+L'appli garde une copie d'elle-même dans le navigateur : pages, sons de piano, palais mental et bibliothèque de reconnaissance vocale. Sans réseau (métro, avion, campagne), elle s'ouvre et fonctionne quand même, y compris le parcours à la voix.
+
+- **Avec Internet**, c'est toujours la dernière version en ligne qui s'ouvre, et la copie se met à jour toute seule.
+- **La première fois**, il faut Internet : ouvre l'accueil, puis joue une partie aux mots parlés (ou un niveau du parcours), pour que le modèle de reconnaissance vocale (40 Mo) soit téléchargé et gardé sur l'appareil.
+- Si le navigateur fait du ménage (effacement des données du site), il suffit de repasser une fois en ligne.
 
 Le micro (voix chantée et mots parlés) ne fonctionne que sur une page en **https** ou en **localhost** : c'est le cas sur GitHub Pages.
 
@@ -233,6 +245,8 @@ Puis ouvre **http://localhost:8000/** (et pas `0.0.0.0`, sinon le navigateur blo
 | `solfege.html` | ancienne adresse, redirige vers `entrainement.html` |
 | `model.tar.gz` | modèle de reconnaissance vocale français, chargé seulement en mode « mots parlés » |
 | `palais-mental-A4.pdf` | le palais mental des interlignes, à imprimer |
+| `sw.js` | le *service worker* : la copie hors connexion de l'appli (réseau d'abord, copie si pas de réseau) |
+| `manifest.json`, `icons/` | le manifeste et les icônes pour installer l'appli sur l'écran d'accueil |
 | `docs/screenshots/` | les captures de ce README |
 
 ---
@@ -250,7 +264,7 @@ Les contributions sont les bienvenues : ouvre une *issue* pour une idée ou un b
 
 - **Sons de piano** : [Salamander Grand Piano](https://github.com/sfzinstruments/SalamanderGrandPiano) (Yamaha C5), par Alexander Holm, licence **CC BY 3.0**.
 - **Reconnaissance vocale** : [Vosk](https://alphacephei.com/vosk/) (Alpha Cephei) via [vosk-browser](https://github.com/ccoreilly/vosk-browser) (Apache 2.0), modèle `vosk-model-small-fr-0.22`.
-- **Son « ding »** des notes corrigées : Fabrice MOUGIN · **icône clé de sol** : Judith MOUGIN, tous deux placés dans le domaine public (**CC0**).
+- **Son « ding »** des notes corrigées : Fabrice MOUGIN · **icône clé de sol** (et icônes de l'appli installée qui en sont tirées) : Judith MOUGIN, tous deux placés dans le domaine public (**CC0**).
 
 Le détail des licences des éléments de tiers est dans [`NOTICE.md`](NOTICE.md).
 
