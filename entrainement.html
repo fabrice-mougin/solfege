@@ -1683,7 +1683,7 @@ function musicScore(name, twoHands){
           return;
         }
         if(C){                      // pas de micro, pas de parcours
-          $('startMsg').innerHTML = `<span class="err"><b>Pas de micro, pas de parcours.</b> Le parcours se joue uniquement à la voix : dire le nom des notes garde l'attention sur la partition, alors qu'appuyer sur des boutons ralentit trop pour mesurer une lecture fiable. Autorise le micro pour ce site, avec un navigateur qui le permet : le parcours est validé sur <b>Chrome</b> et <b>Firefox</b>, en https. (${e && e.message ? e.message : e})</span>`;
+          $('startMsg').innerHTML = `<span class="err"><b>Pas de micro, pas de parcours.</b> Le parcours se joue uniquement à la voix : dire le nom des notes garde l'attention sur la partition, alors qu'appuyer sur des boutons ralentit trop pour mesurer une lecture fiable. Autorise le micro pour ce site, avec un navigateur qui le permet : le parcours est validé sur <b>Chrome</b>, <b>Firefox</b> et <b>Safari</b> (macOS), en https. (${e && e.message ? e.message : e})</span>`;
           return;
         }
         $('startMsg').innerHTML = '<span class="err">Mots parlés indisponibles : ' + (e && e.message ? e.message : e) + ' Tu peux jouer avec les boutons.</span>';

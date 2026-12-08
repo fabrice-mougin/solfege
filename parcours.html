@@ -560,8 +560,8 @@ function mergeProgress(a1, r1, a2, r2){
   function micCheck(){
     const ok = window.isSecureContext && navigator.mediaDevices && navigator.mediaDevices.getUserMedia && (window.AudioContext || window.webkitAudioContext);
     $('micWarn').innerHTML = ok
-      ? `<p class="info">🎤 Le parcours se joue uniquement à la voix : il faut autoriser le micro. Validé sur Chrome et Firefox.</p>`
-      : `<div class="warn"><b>Pas de micro, pas de parcours.</b> Le parcours se joue uniquement à la voix : dire le nom des notes garde l'attention sur la partition, alors qu'appuyer sur des boutons ralentit trop pour mesurer une lecture fiable. Ce navigateur ou cette adresse ne donne pas accès au micro : ouvre le site en <b>https</b> avec <b>Chrome</b> ou <b>Firefox</b> (validés). En attendant, l'<a href="entrainement.html">entraînement libre</a> fonctionne aussi avec des boutons.</div>`;
+      ? `<p class="info">🎤 Le parcours se joue uniquement à la voix : il faut autoriser le micro. Validé sur Chrome, Firefox et Safari (macOS).</p>`
+      : `<div class="warn"><b>Pas de micro, pas de parcours.</b> Le parcours se joue uniquement à la voix : dire le nom des notes garde l'attention sur la partition, alors qu'appuyer sur des boutons ralentit trop pour mesurer une lecture fiable. Ce navigateur ou cette adresse ne donne pas accès au micro : ouvre le site en <b>https</b> avec <b>Chrome</b>, <b>Firefox</b> ou <b>Safari</b> (macOS) (validés). En attendant, l'<a href="entrainement.html">entraînement libre</a> fonctionne aussi avec des boutons.</div>`;
   }
   function renderBadges(){
     const one = (title, b, lockedTxt) => {

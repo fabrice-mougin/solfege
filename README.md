@@ -61,7 +61,7 @@ Le parcours se joue **à la voix** (mots parlés), avec **4 notes visibles** pou
 - 🔁 **Compteur d'essais** : le nombre de parties complètes sur un niveau depuis ta dernière réussite. Il repart à zéro à chaque niveau réussi et disparaît avec l'étoile.
 - 🔄 **Export / import** : un code à copier pour retrouver ta progression sur un autre appareil.
 
-Sans micro, pas de parcours : le but est justement de lire en disant les notes, sans le détour par les boutons. Validé sur Chrome et Firefox ; l'entraînement libre, lui, marche aussi avec des boutons.
+Sans micro, pas de parcours : le but est justement de lire en disant les notes, sans le détour par les boutons. Validé sur Chrome, Firefox et Safari (macOS) ; l'entraînement libre, lui, marche aussi avec des boutons.
 
 ### 💡 Lis les conseils : ils changent avec toi
 
@@ -213,7 +213,7 @@ Le plus simple : ouvre **https://fabrice-mougin.github.io/solfege/** sur ton té
 
 ### 📲 L'installer comme une appli
 
-Dans Chrome, ouvre le menu ⋮ puis **« Installer l'application »** (ou **« Ajouter à l'écran d'accueil »**). Une icône clé de sol apparaît sur ton écran d'accueil : l'appli s'ouvre en plein écran, sans barre d'adresse. Sur iPhone, c'est le bouton Partager puis « Sur l'écran d'accueil ». Ta progression ne change pas : elle reste dans le navigateur.
+Dans Chrome, ouvre le menu ⋮ puis **« Installer l'application »** (ou **« Ajouter à l'écran d'accueil »**). Une icône clé de sol apparaît sur ton écran d'accueil : l'appli s'ouvre en plein écran, sans barre d'adresse. Sur iPhone, c'est le bouton Partager puis « Sur l'écran d'accueil » ; sur Mac avec Safari, menu Fichier puis « Ajouter au Dock ». Ta progression ne change pas : elle reste dans le navigateur.
 
 ### ✈️ Sans connexion Internet
 
@@ -224,6 +224,8 @@ L'appli garde une copie d'elle-même dans le navigateur : pages, sons de piano, 
 - Si le navigateur fait du ménage (effacement des données du site), il suffit de repasser une fois en ligne.
 
 Le micro (voix chantée et mots parlés) ne fonctionne que sur une page en **https** ou en **localhost** : c'est le cas sur GitHub Pages.
+
+**Navigateurs validés** : Chrome (Android et ordinateur), Firefox et **Safari sur macOS**. Certains navigateurs intégrés aux téléphones (celui de LineageOS par exemple) ne donnent pas accès au micro : prends alors Chrome.
 
 ### En local
 
