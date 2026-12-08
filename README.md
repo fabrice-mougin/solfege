@@ -1,5 +1,7 @@
 # 🎼 Solfège : lis tes notes, vite et sans galérer
 
+🌍 **Français** · [English](README.en.md) · [Español](README.es.md) · [Deutsch](README.de.md) · [Italiano](README.it.md) · [Português](README.pt.md) · [Nederlands](README.nl.md) · [Polski](README.pl.md) · [Română](README.ro.md) · [Català](README.ca.md)
+
 **Tu galères avec la lecture de notes ? Cette appli est faite pour toi.**
 
 Que tu débutes et confondes encore le Fa et le La en clé de fa, ou que tu lises déjà bien et que tu veuilles **lire plus vite et anticiper** comme un vrai déchiffreur, cette petite appli t'entraîne en quelques minutes par jour, directement sur ton téléphone.
@@ -25,6 +27,7 @@ Que tu débutes et confondes encore le Fa et le La en clé de fa, ou que tu lise
 - **Elle s'adapte à ton niveau** : règle d'aide pour débuter, une seule clé, lignes ou interlignes seulement, puis anticipation jusqu'à 6 notes à l'avance pour les plus rapides.
 - **Elle retient tes erreurs** et te les repropose à la partie suivante, jusqu'à ce qu'elles soient corrigées.
 - **Tu vois tes progrès** : score, temps par note, courbes et historique.
+- **En 10 langues** : français, anglais, espagnol, allemand, italien, portugais, néerlandais, polonais, roumain et catalan. Les noms de notes restent do, ré, mi…
 - **Tout reste chez toi** : un seul fichier, aucun compte, aucune donnée envoyée sur Internet (même la reconnaissance vocale tourne dans ton navigateur).
 
 ---
@@ -207,6 +210,17 @@ Tous les réglages sont mémorisés. L'écran reste allumé pendant une partie.
 
 ---
 
+## 🌍 Langues
+
+L'appli parle **10 langues** : français, anglais, espagnol, allemand, italien, portugais (Brésil), néerlandais, polonais, roumain et catalan. Au premier lancement, elle prend la langue de ton navigateur ; le petit menu 🌐 en haut de l'accueil permet d'en changer, et le choix est mémorisé.
+
+- Tout est traduit : boutons, réglages, messages, conseils, fiches, écrans de fin, ce mode d'emploi et le palais mental à imprimer.
+- **Les noms de notes ne changent pas** : do, ré, mi, fa, sol, la, si, dans toutes les langues.
+- **La voix reste en français** : la reconnaissance vocale attend les noms de notes français (« do, ré, mi… »), quelle que soit la langue de l'interface. L'appli le rappelle dans les autres langues.
+- Les figurines du palais mental reposent sur des jeux de mots français (le *phare* pour le Fa, le *lapin* pour le La…) : dans les autres langues, le mot français est rappelé entre parenthèses.
+
+---
+
 ## 📱 Utilisation
 
 Le plus simple : ouvre **https://fabrice-mougin.github.io/solfege/** sur ton téléphone.
@@ -246,7 +260,9 @@ Puis ouvre **http://localhost:8000/** (et pas `0.0.0.0`, sinon le navigateur blo
 | `parcours.html` | le parcours : niveaux, cadenas, étoiles, badges, conseils, export / import |
 | `solfege.html` | ancienne adresse, redirige vers `entrainement.html` |
 | `model.tar.gz` | modèle de reconnaissance vocale français, chargé seulement en mode « mots parlés » |
-| `palais-mental-A4.pdf` | le palais mental des interlignes, à imprimer |
+| `palais-mental-A4.pdf` | le palais mental des interlignes, à imprimer (`palais-mental-A4.en.pdf`, `.es.pdf`… dans les autres langues) |
+| `lang/` | les traductions de l'interface, une par langue (`en.js`, `es.js`…) : la clé de chaque texte est le texte français |
+| `README.en.md`, `README.es.md`… | ce mode d'emploi dans les autres langues |
 | `sw.js` | le *service worker* : la copie hors connexion de l'appli (réseau d'abord, copie si pas de réseau) |
 | `manifest.json`, `icons/` | le manifeste et les icônes pour installer l'appli sur l'écran d'accueil |
 | `docs/screenshots/` | les captures de ce README |

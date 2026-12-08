@@ -8,6 +8,55 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<script>
+/* Langue de l'interface : choix mémorisé, sinon langue du navigateur. Les noms de notes restent do ré mi. */
+(function(){
+  var L = ['fr','en','es','de','it','pt','nl','pl','ro','ca'], l = null;
+  try{ l = localStorage.getItem('solfege.v1.lang'); }catch(e){}
+  if(L.indexOf(l) < 0){
+    l = 'en';
+    var n = navigator.languages || [navigator.language || 'fr'];
+    for(var i = 0; i < n.length; i++){ var c = String(n[i] || '').slice(0, 2).toLowerCase(); if(L.indexOf(c) >= 0){ l = c; break; } }
+  }
+  window.LANGS = L; window.LANG = l; window.I18N = window.I18N || {};
+  document.documentElement.lang = l;
+  // T('texte français') ou T`texte ${x}` : renvoie la traduction ({0}, {1}… ou {nom} pour les valeurs)
+  window.T = function(s){
+    var a = arguments, key, vals = null;
+    if(Array.isArray(s) && s.raw){ key = s[0]; vals = []; for(var i = 1; i < s.length; i++){ key += '{' + (i - 1) + '}' + s[i]; vals.push(a[i]); } }
+    else { key = s; vals = a.length > 1 ? a[1] : null; }
+    var r = window.I18N[key]; if(r == null){ r = key; if(window.__i18nLog) window.__i18nLog.push(key); }
+    return vals ? String(r).replace(/\{(\w+)\}/g, function(m, k){ return Object.prototype.hasOwnProperty.call(vals, k) ? vals[k] : m; }) : r;
+  };
+  // virgule décimale (point en anglais)
+  window.DEC = function(x){ return l === 'en' ? String(x) : String(x).replace('.', ','); };
+  // Traduction du HTML écrit dans la page : éléments data-t (contenu entier), textes simples, quelques attributs
+  var norm = function(s){ return s.replace(/\s+/g, ' ').trim(); };
+  window.applyI18n = function(root){
+    if(l === 'fr') return;
+    root = root || document.body;
+    var dt = window.I18N[norm(document.title)]; if(dt != null) document.title = dt; else if(window.__i18nLog) window.__i18nLog.push(norm(document.title));
+    root.querySelectorAll('[data-t]').forEach(function(el){ var k = norm(el.innerHTML), r = window.I18N[k]; if(r != null) el.innerHTML = r; else if(window.__i18nLog) window.__i18nLog.push(k); });
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), t, todo = [];
+    while((t = w.nextNode())){
+      var p = t.parentNode; if(!p || /^(SCRIPT|STYLE)$/.test(p.nodeName) || (p.closest && p.closest('[data-t]'))) continue;
+      var k = norm(t.nodeValue); if(k && window.I18N[k] != null) todo.push([t, k]); else if(k && window.__i18nLog) window.__i18nLog.push(k);
+    }
+    todo.forEach(function(x){ var v = x[0].nodeValue, lead = v.match(/^\s*/)[0], trail = v.match(/\s*$/)[0]; x[0].nodeValue = lead + window.I18N[x[1]] + trail; });
+    root.querySelectorAll('[title],[aria-label],[placeholder]').forEach(function(el){
+      ['title', 'aria-label', 'placeholder'].forEach(function(at){ var v = el.getAttribute(at); if(v && window.I18N[norm(v)] != null) el.setAttribute(at, window.I18N[norm(v)]); else if(v && window.__i18nLog) window.__i18nLog.push(norm(v)); });
+    });
+    // documents traduits : PDF du palais mental et README
+    root.querySelectorAll('a[href]').forEach(function(a){
+      var h = a.getAttribute('href');
+      if(h === 'palais-mental-A4.pdf') a.setAttribute('href', 'palais-mental-A4.' + l + '.pdf');
+      else if(/blob\/main\/README\.md$/.test(h)) a.setAttribute('href', h.replace(/README\.md$/, 'README.' + l + '.md'));
+    });
+  };
+  if(l !== 'fr') document.write('<script src="lang/' + l + '.js"><\/script>');
+})();
+</script>
+
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Solfège – parcours</title>
 <link rel="icon" type="image/png" sizes="64x64" href="data:image/png;base64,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">
@@ -100,6 +149,7 @@
   .locked{font-size:14px;color:#6b6450;background:#f3f0e8;border-radius:10px;padding:8px 10px;margin-top:8px}
   .duo-lock{opacity:.6}
   .badge.wide{grid-column:1 / -1}
+  .frv{font-weight:600;color:#2b3fa8}
   .badge .goal{display:block;font-size:12px;color:#2b3fa8;margin-top:3px}
   .tries{font-size:13px;color:#6b4d00;background:#fff6dc;border-radius:10px;padding:6px 10px;margin-top:8px}
   .curve{margin-top:8px}
@@ -133,7 +183,7 @@
 <div class="wrap">
   <div class="top"><a href="index.html">← Accueil</a><a href="entrainement.html">Entraînement libre →</a></div>
   <h1>Parcours</h1>
-  <p class="mute">Des niveaux courts, à la voix, avec 4 notes visibles pour lire en avance (5 pour « Toute la gamme », 6 couples en Deux mains). Réussis un niveau (au moins 98 % du premier coup et moins de 2 s par note) pour ouvrir la suite, et vise l'étoile ⭐ (100 % et moins de 1 s).</p>
+  <p class="mute" data-t>Des niveaux courts, à la voix, avec 4 notes visibles pour lire en avance (5 pour « Toute la gamme », 6 couples en Deux mains). Réussis un niveau (au moins 98 % du premier coup et moins de 2 s par note) pour ouvrir la suite, et vise l'étoile ⭐ (100 % et moins de 1 s).</p>
   <div id="micWarn"></div>
 
   <div class="badges" id="badges"></div>
@@ -151,7 +201,7 @@
 
   <details id="xfer">
     <summary>Exporter / importer ma progression</summary>
-    <p class="mute">Ta progression reste dans ce navigateur. Pour la retrouver sur un autre appareil, copie le code ici et colle-le là-bas.</p>
+    <p class="mute" data-t>Ta progression reste dans ce navigateur. Pour la retrouver sur un autre appareil, copie le code ici et colle-le là-bas.</p>
     <button class="small" id="expBtn">Exporter</button> <span class="mute" id="expMsg"></span>
     <textarea id="expBox" readonly hidden></textarea>
     <textarea id="impBox" placeholder="Colle ici un code de progression (SOLFEGE1:…)"></textarea>
@@ -161,7 +211,7 @@
   <p style="text-align:center;margin-top:18px"><button class="small" id="obAgain">💡 Revoir les conseils de départ</button></p>
   <div id="ob"></div>
 
-  <div class="foot">Logiciel libre sous licence GPL v3 · <a href="https://github.com/fabrice-mougin/solfege" target="_blank" rel="noopener">code source</a> · <a href="https://github.com/fabrice-mougin/solfege/blob/main/README.md" target="_blank" rel="noopener">📖 mode d'emploi (README)</a> · <a href="palais-mental-A4.pdf" target="_blank" rel="noopener">palais mental (PDF)</a></div>
+  <div class="foot" data-t>Logiciel libre sous licence GPL v3 · <a href="https://github.com/fabrice-mougin/solfege" target="_blank" rel="noopener">code source</a> · <a href="https://github.com/fabrice-mougin/solfege/blob/main/README.md" target="_blank" rel="noopener">📖 mode d'emploi (README)</a> · <a href="palais-mental-A4.pdf" target="_blank" rel="noopener">palais mental (PDF)</a></div>
 </div>
 
 <script>
@@ -171,18 +221,18 @@ const FIGS = {"fa:-13": {"name": "la raie manta", "svg": "<svg viewBox=\"2 0 36 
 const NAMES = ['Do','Ré','Mi','Fa','Sol','La','Si'];
 const stepOf = d => ((d % 7) + 7) % 7;
 const noteName = d => NAMES[stepOf(d)] + (Math.floor(d/7) + 3);   // notation française : Do3 = Do central
-const T = d => ({clef:'sol', d}), F = d => ({clef:'fa', d});
+const G = d => ({clef:'sol', d}), F = d => ({clef:'fa', d});
 const key = n => n.clef + ':' + n.d;
 const CIRC = ['①','②','③','④','⑤','⑥','⑦'];
-const LINES_TIP = 'Astuce : sur les lignes, les notes se suivent de tierce en tierce : do mi sol si ré fa la do.';
-const SPACES_TIP = 'Astuce : sur les interlignes, la chaîne continue de la même façon : ré fa la do mi sol si.';
+const LINES_TIP = T('Astuce : sur les lignes, les notes se suivent de tierce en tierce : do mi sol si ré fa la do.');
+const SPACES_TIP = T('Astuce : sur les interlignes, la chaîne continue de la même façon : ré fa la do mi sol si.');
 
 // additions de notes niveau par niveau
 const BRANCH_DEFS = [
-  {id:'A', title:'Clé de sol – lignes', clef:'sol', kind:'lines', adds:[[T(2),T(4)],[T(6)],[T(8)],[T(10)],[T(0),T(12)]]},
-  {id:'B', title:'Clé de fa – lignes', clef:'fa', kind:'lines', adds:[[F(-4),F(-2)],[F(-6)],[F(-8)],[F(-10)],[F(-12)],[F(-14)],[F(0)]]},
-  {id:'C', title:'Clé de sol – interlignes', clef:'sol', kind:'spaces', palace:true, adds:[[T(3),T(5)],[T(7)],[T(9)],[T(1),T(11)],[T(13)]]},
-  {id:'D', title:'Clé de fa – interlignes', clef:'fa', kind:'spaces', palace:true, adds:[[F(-3),F(-5)],[F(-7)],[F(-9)],[F(-1)],[F(-11),F(-13)]]},
+  {id:'A', title:T('Clé de sol – lignes'), clef:'sol', kind:'lines', adds:[[G(2),G(4)],[G(6)],[G(8)],[G(10)],[G(0),G(12)]]},
+  {id:'B', title:T('Clé de fa – lignes'), clef:'fa', kind:'lines', adds:[[F(-4),F(-2)],[F(-6)],[F(-8)],[F(-10)],[F(-12)],[F(-14)],[F(0)]]},
+  {id:'C', title:T('Clé de sol – interlignes'), clef:'sol', kind:'spaces', palace:true, adds:[[G(3),G(5)],[G(7)],[G(9)],[G(1),G(11)],[G(13)]]},
+  {id:'D', title:T('Clé de fa – interlignes'), clef:'fa', kind:'spaces', palace:true, adds:[[F(-3),F(-5)],[F(-7)],[F(-9)],[F(-1)],[F(-11),F(-13)]]},
 ];
 function buildLevels(){
   const L = [], byId = {};
@@ -197,24 +247,24 @@ function buildLevels(){
   });
   const all = id => L.filter(l => l.branch === id).slice(-1)[0].notes;
   const E = [
-    {id:'E1', title:'Toute la gamme – lignes', notes:all('A').concat(all('B')), tip:LINES_TIP},
-    {id:'E2', title:'Toute la gamme – interlignes', notes:all('C').concat(all('D')), tip:SPACES_TIP, palace:true},
-    {id:'E3', title:'Toute la gamme', notes:all('A').concat(all('B'), all('C'), all('D')), tip:'Toutes les notes des deux clés, lignes et interlignes.'},
+    {id:'E1', title:T('Toute la gamme – lignes'), notes:all('A').concat(all('B')), tip:LINES_TIP},
+    {id:'E2', title:T('Toute la gamme – interlignes'), notes:all('C').concat(all('D')), tip:SPACES_TIP, palace:true},
+    {id:'E3', title:T('Toute la gamme'), notes:all('A').concat(all('B'), all('C'), all('D')), tip:T('Toutes les notes des deux clés, lignes et interlignes.')},
   ];
   E.forEach((e, i) => { const lv = Object.assign({branch:'E', idx:i, newNotes:[], duo:false, palace:false, look:5}, e); L.push(lv); byId[lv.id] = lv; });
   const P = [
-    {id:'P1', title:'Deux mains – lignes', pos:'lines'},
-    {id:'P2', title:'Deux mains – interlignes', pos:'spaces'},
-    {id:'P3', title:'Deux mains – tout', pos:'all'},
+    {id:'P1', title:T('Deux mains – lignes'), pos:'lines'},
+    {id:'P2', title:T('Deux mains – interlignes'), pos:'spaces'},
+    {id:'P3', title:T('Deux mains – tout'), pos:'all'},
   ];
   P.forEach((p, i) => { const lv = Object.assign({branch:'P', idx:i, notes:[], newNotes:[], duo:true, look:6,
-    tip:'Lis toujours la note de fa d\'abord, puis celle de sol, et enchaîne les couples sans pause.'}, p); L.push(lv); byId[lv.id] = lv; });
+    tip:T('Lis toujours la note de fa d\'abord, puis celle de sol, et enchaîne les couples sans pause.')}, p); L.push(lv); byId[lv.id] = lv; });
   return {L, byId};
 }
 const {L: LEVELS, byId: LV} = buildLevels();
 const BRANCHES = [
   ...BRANCH_DEFS.map(b => ({id:b.id, title:b.title, clef:b.clef, kind:b.kind})),
-  {id:'E', title:'Toute la gamme', clef:'both', kind:'all'},
+  {id:'E', title:T('Toute la gamme'), clef:'both', kind:'all'},
 ];
 const SINGLE_IDS = LEVELS.filter(l => !l.duo).map(l => l.id);
 const DUO_IDS = LEVELS.filter(l => l.duo).map(l => l.id);
@@ -242,12 +292,12 @@ function isOpen(ach, id){
 }
 function lockReason(ach, id){
   const lv = LV[id];
-  if(lv.branch === 'P') return 'Obtiens d\'abord le badge bronze note simple (tous les niveaux note simple réussis).';
-  if(id === 'E1') return 'Termine d\'abord les parcours « Clé de sol – lignes » et « Clé de fa – lignes ».';
-  if(id === 'E2') return 'Termine d\'abord les parcours « Clé de sol – interlignes » et « Clé de fa – interlignes ».';
-  if(id === 'E3') return 'Réussis d\'abord « Toute la gamme – lignes » et « Toute la gamme – interlignes ».';
-  if(lv.idx === 0) return `Réussis d'abord « ${LV.A1.title} ».`;
-  return `Réussis d'abord « ${LV[lv.branch + lv.idx].title} ».`;
+  if(lv.branch === 'P') return T('Obtiens d\'abord le badge bronze note simple (tous les niveaux note simple réussis).');
+  if(id === 'E1') return T('Termine d\'abord les parcours « Clé de sol – lignes » et « Clé de fa – lignes ».');
+  if(id === 'E2') return T('Termine d\'abord les parcours « Clé de sol – interlignes » et « Clé de fa – interlignes ».');
+  if(id === 'E3') return T('Réussis d\'abord « Toute la gamme – lignes » et « Toute la gamme – interlignes ».');
+  if(lv.idx === 0) return T`Réussis d'abord « ${LV.A1.title} ».`;
+  return T`Réussis d'abord « ${LV[lv.branch + lv.idx].title} ».`;
 }
 // Niveau qui introduit une note (pour les conseils)
 function levelForNote(k){
@@ -265,7 +315,7 @@ function advise(ach, runs, now){
   Object.entries(agg).filter(([k, a]) => a[1] >= 3 && a[1]/a[0] >= 0.15).sort((x, y) => y[1][1]/y[1][0] - x[1][1]/x[1][0]).slice(0, 2).forEach(([k, a]) => {
     const [c, d] = k.split(':'); let lid = levelForNote(k);
     if(lid && !open(lid)) lid = null;
-    out.push({ic:'🎯', w:3, text:`Tu rates souvent le <b>${noteName(+d)}</b> en ${c === 'sol' ? 'clé de sol' : 'clé de fa'} : ${a[1]} erreurs sur ${a[0]}.${lid ? ` Reprends le niveau qui l'introduit.` : ''}`, go:lid});
+    out.push({ic:'🎯', w:3, text:(c === 'sol' ? T`Tu rates souvent le <b>${noteName(+d)}</b> en clé de sol : ${a[1]} erreurs sur ${a[0]}.` : T`Tu rates souvent le <b>${noteName(+d)}</b> en clé de fa : ${a[1]} erreurs sur ${a[0]}.`) + (lid ? ' ' + T('Reprends le niveau qui l\'introduit.') : ''), go:lid});
   });
   // 2. Deux mains : inversions, ou deuxième note lente
   const duoRuns = runs.filter(r => r.duo && r.complete).slice(-3);
@@ -275,25 +325,25 @@ function advise(ach, runs, now){
     const lastPos = LV[duoRuns[duoRuns.length-1].id] && LV[duoRuns[duoRuns.length-1].id].pos;
     const back = lastPos === 'lines' ? 'E1' : lastPos === 'spaces' ? 'E2' : 'E3';
     const manyInv = n && inv/n >= 0.1, slow = intra > 800;
-    const invTxt = `tu inverses souvent l'ordre (${Math.round(100*inv/n)} % des couples) : dis toujours la note de <b>fa d'abord</b>`;
-    const slowTxt = `ta deuxième note arrive tard (≈ ${(intra/1000).toFixed(1)} s après la première) : tu hésites encore sur une clé`;
+    const invTxt = T`tu inverses souvent l'ordre (${Math.round(100*inv/n)} % des couples) : dis toujours la note de <b>fa d'abord</b>`;
+    const slowTxt = T`ta deuxième note arrive tard (≈ ${DEC((intra/1000).toFixed(1))} s après la première) : tu hésites encore sur une clé`;
     if(manyInv || slow) out.push({ic:manyInv ? '🔀' : '⏳', w:3,
-      text:`En Deux mains, ${manyInv && slow ? invTxt + ', et ' + slowTxt : manyInv ? invTxt : slowTxt}. Retravaille la lecture note simple pour qu'elle devienne automatique, puis reviens.`, go:open(back) ? back : null});
+      text:T`En Deux mains, ${manyInv && slow ? invTxt + T(', et ') + slowTxt : manyInv ? invTxt : slowTxt}. Retravaille la lecture note simple pour qu'elle devienne automatique, puis reviens.`, go:open(back) ? back : null});
   }
   // 3. dernier essai : juste mais lent, ou rapide mais imprécis
   const last = runs.filter(r => r.complete).slice(-1)[0];
   if(last && !last.passed && LV[last.id]){
     const ratio = last.n ? last.first/last.n : 0;
-    if(ratio >= 0.98 && last.avg >= 2000) out.push({ic:'🐢', w:2, text:`« ${LV[last.id].title} » : c'est juste, mais encore lent (${(last.avg/1000).toFixed(1)} s par ${last.duo ? 'couple' : 'note'}). Lis la note suivante pendant que tu dis la note courante : c'est l'anticipation qui fait gagner du temps.`, go:last.id});
-    else if(last.avg < 2000 && ratio < 0.98) out.push({ic:'🎯', w:2, text:`« ${LV[last.id].title} » : rapide, mais ${last.n - last.first} erreur${last.n - last.first > 1 ? 's' : ''}. Ralentis un tout petit peu : la précision d'abord, la vitesse suivra.`, go:last.id});
+    if(ratio >= 0.98 && last.avg >= 2000) out.push({ic:'🐢', w:2, text:T`« ${LV[last.id].title} » : c'est juste, mais encore lent (${DEC((last.avg/1000).toFixed(1))} s par ${last.duo ? T('couple') : T('note')}). Lis la note suivante pendant que tu dis la note courante : c'est l'anticipation qui fait gagner du temps.`, go:last.id});
+    else if(last.avg < 2000 && ratio < 0.98) out.push({ic:'🎯', w:2, text:(last.n - last.first > 1 ? T`« ${LV[last.id].title} » : rapide, mais ${last.n - last.first} erreurs.` : T`« ${LV[last.id].title} » : rapide, mais ${last.n - last.first} erreur.`) + ' ' + T('Ralentis un tout petit peu : la précision d\'abord, la vitesse suivra.'), go:last.id});
   }
   // 4. étoiles à aller chercher
   const noStar = LEVELS.filter(l => isPassed(ach, l.id) && !isStar(ach, l.id) && ach[l.id].passT && now - ach[l.id].passT > 3*86400000);
-  if(noStar.length) out.push({ic:'⭐', w:1, text:`${noStar.length} niveau${noStar.length > 1 ? 'x' : ''} réussi${noStar.length > 1 ? 's' : ''} il y a quelque temps sans étoile, par exemple « ${noStar[0].title} ». Reviens chercher l'étoile : c'est le meilleur moyen d'ancrer les réflexes.`, go:noStar[0].id});
+  if(noStar.length) out.push({ic:'⭐', w:1, text:(noStar.length > 1 ? T`${noStar.length} niveaux réussis il y a quelque temps sans étoile, par exemple « ${noStar[0].title} ».` : T`${noStar.length} niveau réussi il y a quelque temps sans étoile, par exemple « ${noStar[0].title} ».`) + ' ' + T('Reviens chercher l\'étoile : c\'est le meilleur moyen d\'ancrer les réflexes.'), go:noStar[0].id});
   // 5. prochaine étape
   const next = LEVELS.find(l => open(l.id) && !isPassed(ach, l.id));
-  if(next) out.push({ic:'➡️', w:0, text:runs.length ? `Prochaine étape : « ${next.title} ».` : `Bienvenue ! Commence par « ${next.title} » : deux notes seulement, pour prendre le rythme.`, go:next.id});
-  else if(!LEVELS.some(l => !isStar(ach, l.id))) out.push({ic:'🏆', w:0, text:'Tout est réussi avec étoile : bravo !', go:null});
+  if(next) out.push({ic:'➡️', w:0, welcome:!runs.length, text:runs.length ? T`Prochaine étape : « ${next.title} ».` : T`Bienvenue ! Commence par « ${next.title} » : deux notes seulement, pour prendre le rythme.`, go:next.id});
+  else if(!LEVELS.some(l => !isStar(ach, l.id))) out.push({ic:'🏆', w:0, text:T('Tout est réussi avec étoile : bravo !'), go:null});
   // pas de doublon de lien, les plus importants d'abord
   const seen = new Set();
   return out.sort((a, b) => b.w - a.w).filter(t => !t.go || !seen.has(t.go) && seen.add(t.go)).slice(0, 4);
@@ -303,11 +353,11 @@ function advise(ach, runs, now){
 // rang 0 (rien) à 3 (or) ; texte du prochain objectif pour un ensemble de niveaux
 const badgeRank = b => b.gold ? 3 : b.silver ? 2 : b.bronze ? 1 : 0;
 function nextGoal(b, duo){
-  const u = duo ? 'Deux mains' : 'note simple', s = n => n > 1 ? 's' : '';
-  if(!b.bronze){ const k = b.total - b.passed; return `Bronze : encore ${k} niveau${k > 1 ? 'x' : ''} ${u} à réussir.`; }
-  if(!b.silver){ const k = Math.ceil(b.total/2) - b.stars; return `Argent : encore ${k} ⭐ en ${u}.`; }
-  if(!b.gold){ const k = b.total - b.stars; return `Or : encore ${k} ⭐ (toutes les étoiles ${u}).`; }
-  return `Or obtenu en ${u} !`;
+  const u = duo ? T('Deux mains') : T('note simple');
+  if(!b.bronze){ const k = b.total - b.passed; return k > 1 ? T`Bronze : encore ${k} niveaux ${u} à réussir.` : T`Bronze : encore ${k} niveau ${u} à réussir.`; }
+  if(!b.silver){ const k = Math.ceil(b.total/2) - b.stars; return T`Argent : encore ${k} ⭐ en ${u}.`; }
+  if(!b.gold){ const k = b.total - b.stars; return T`Or : encore ${k} ⭐ (toutes les étoiles ${u}).`; }
+  return T`Or obtenu en ${u} !`;
 }
 const isMaestro = ach => badgeOf(ach, SINGLE_IDS).gold && badgeOf(ach, DUO_IDS).gold;
 
@@ -359,36 +409,36 @@ function targetFor(ach, id, list){
   if(lid && lid !== id && open(lid)) return lid;
   return lv.idx > 0 ? lv.branch + lv.idx : id;
 }
-const fmtS = ms => (ms/1000).toFixed(1).replace('.', ',') + ' s';
+const fmtS = ms => DEC((ms/1000).toFixed(1)) + ' s';
 
 // Conseils de paliers (10 et 30 essais sans progrès) et mesures de progrès
 function stagePools(ach, runs, now, len){
   const s2 = [], s3 = [], prog = [];
-  const unitOf = lv => lv.duo ? 'couple' : 'note';
+  const unitOf = lv => lv.duo ? T('couple') : T('note');
   LEVELS.forEach(lv => {
     if(!isOpen(ach, lv.id)) return;
     const list = attemptsOf(ach, runs, lv.id);
     if(!list || list.length < STAGE2) return;
-    const n = list.length, pr = progressOf(list), goal = isPassed(ach, lv.id) ? 'l\'étoile' : 'la réussite';
+    const n = list.length, pr = progressOf(list), toStar = isPassed(ach, lv.id);
     if(pr && pr.better){
       const bits = [];
-      if(pr.avgTo < pr.avgFrom) bits.push(`${fmtS(pr.avgFrom)} → ${fmtS(pr.avgTo)} par ${unitOf(lv)}`);
+      if(pr.avgTo < pr.avgFrom) bits.push(T`${fmtS(pr.avgFrom)} → ${fmtS(pr.avgTo)} par ${unitOf(lv)}`);
       if(pr.pctTo > pr.pctFrom) bits.push(`${pr.pctFrom} % → ${pr.pctTo} %`);
-      prog.push({ic:'📈', text:`« ${lv.title} » : ${n} essais vers ${goal}, et ça avance (${bits.join(', ')} sur tes derniers essais). Continue comme ça !`, go:lv.id});
+      prog.push({ic:'📈', text:toStar ? T`« ${lv.title} » : ${n} essais vers l'étoile, et ça avance (${bits.join(', ')} sur tes derniers essais). Continue comme ça !` : T`« ${lv.title} » : ${n} essais vers la réussite, et ça avance (${bits.join(', ')} sur tes derniers essais). Continue comme ça !`, go:lv.id});
       return;
     }
     const tgt = targetFor(ach, lv.id, list);
     const stage3 = n >= STAGE3, L = upLen(len, stage3 ? 2 : 1);
-    const tt = tgt ? `« ${LV[tgt].title} »` : 'les niveaux précédents';
+    const tt = tgt ? `« ${LV[tgt].title} »` : T('les niveaux précédents');
     if(L > len && tgt){
       const t = {ic:stage3 ? '🏋️' : '💪', go:tgt, len:L,
         text: stage3
-          ? `« ${lv.title} » : déjà ${n} essais, quelle ténacité ! On passe à la vitesse supérieure : ${tt} en série de <b>${L} notes</b>. Une longue série sur des notes connues, c'est ce qui finit par rendre la lecture automatique.`
-          : `« ${lv.title} » : ${n} essais, tu t'accroches, bravo ! Ça plafonne un peu en ce moment : passe par ${tt} en série plus longue (<b>${L} notes</b>). Plus de répétitions sur moins de notes, et le niveau suivant passera tout seul.`};
+          ? T`« ${lv.title} » : déjà ${n} essais, quelle ténacité ! On passe à la vitesse supérieure : ${tt} en série de <b>${L} notes</b>. Une longue série sur des notes connues, c'est ce qui finit par rendre la lecture automatique.`
+          : T`« ${lv.title} » : ${n} essais, tu t'accroches, bravo ! Ça plafonne un peu en ce moment : passe par ${tt} en série plus longue (<b>${L} notes</b>). Plus de répétitions sur moins de notes, et le niveau suivant passera tout seul.`};
       (stage3 ? s3 : s2).push(t);
     } else {
       (stage3 ? s3 : s2).push({ic:'🌙', go:null,
-        text:`« ${lv.title} » : ${n} essais, et déjà en série de ${len} notes : chapeau ! Ton cerveau a besoin de digérer tout ça. <b>Reviens demain</b> : le sommeil fait souvent passer le cap tout seul.`});
+        text:T`« ${lv.title} » : ${n} essais, et déjà en série de ${len} notes : chapeau ! Ton cerveau a besoin de digérer tout ça. <b>Reviens demain</b> : le sommeil fait souvent passer le cap tout seul.`});
     }
   });
   // progrès depuis les débuts sur un niveau (premiers essais contre derniers)
@@ -399,13 +449,13 @@ function stagePools(ach, runs, now, len){
     const m = (a, f) => a.reduce((s, r) => s + r[f], 0)/a.length;
     const f3 = l.slice(0, 3), l3 = l.slice(-3), lv = LV[id];
     const a0 = m(f3, 'avg'), a1 = m(l3, 'avg'), p0 = Math.round(m(f3, 'pct')), p1 = Math.round(m(l3, 'pct'));
-    if(a1 < a0*0.95) prog.push({ic:'⏱️', text:`« ${lv.title} » : ton temps moyen est passé de ${fmtS(a0)} à ${fmtS(a1)} par ${unitOf(lv)} depuis tes premiers essais.`, go:null});
-    else if(p1 >= p0 + 3) prog.push({ic:'🎯', text:`« ${lv.title} » : ta justesse est passée de ${p0} % à ${p1} % depuis tes premiers essais.`, go:null});
+    if(a1 < a0*0.95) prog.push({ic:'⏱️', text:T`« ${lv.title} » : ton temps moyen est passé de ${fmtS(a0)} à ${fmtS(a1)} par ${unitOf(lv)} depuis tes premiers essais.`, go:null});
+    else if(p1 >= p0 + 3) prog.push({ic:'🎯', text:T`« ${lv.title} » : ta justesse est passée de ${p0} % à ${p1} % depuis tes premiers essais.`, go:null});
   });
   const notes = runs.filter(r => r && LV[r.id]).reduce((s, r) => s + (r.n || 0)*(r.duo ? 2 : 1), 0);
-  if(notes >= 200) prog.push({ic:'🎼', text:`Tu as déjà lu <b>${notes.toLocaleString('fr-FR')} notes</b> dans le parcours. Chacune compte !`, go:null});
+  if(notes >= 200) prog.push({ic:'🎼', text:T`Tu as déjà lu <b>${notes.toLocaleString(typeof LANG === 'string' ? LANG : 'fr-FR')} notes</b> dans le parcours. Chacune compte !`, go:null});
   const stars = LEVELS.filter(l => isStar(ach, l.id)).length;
-  if(stars >= 3) prog.push({ic:'⭐', text:`${stars} étoiles déjà décrochées : chaque étoile, c'est un réflexe installé pour de bon.`, go:null});
+  if(stars >= 3) prog.push({ic:'⭐', text:T`${stars} étoiles déjà décrochées : chaque étoile, c'est un réflexe installé pour de bon.`, go:null});
   return {s2, s3, prog};
 }
 
@@ -421,7 +471,7 @@ const START_TIPS = [
 ];
 
 // Conseils de bon sens, tirés au hasard (dont les conseils de départ)
-const COMMON_TIPS = START_TIPS.map(s => s.t + ' : ' + s.x.charAt(0).toLowerCase() + s.x.slice(1)).concat([
+const COMMON_TIPS = ([
   'Cinq minutes le matin, le midi et le soir valent mieux que quatre heures le dimanche !',
   'Tu te décourages ? Va faire autre chose, du sport par exemple : ça aide vraiment, et tu reviendras plus frais.',
   'Pense à bien dormir : c\'est pendant le sommeil que le cerveau range ce que tu as appris.',
@@ -484,7 +534,7 @@ function pickTips(pools, rnd, k){
 function advicePools(ach, runs, now, len){
   const st = stagePools(ach, runs, now, len);
   return {base:advise(ach, runs, now), s2:st.s2, s3:st.s3, prog:st.prog,
-          sens:COMMON_TIPS.map(t => ({ic:'💡', text:t, go:null}))};
+          sens:START_TIPS.map(s => { const x = T(s.x), fr = typeof LANG === 'undefined' || LANG === 'fr'; return {ic:'💡', text:T(s.t) + T(' : ') + (fr ? x.charAt(0).toLowerCase() + x.slice(1) : x), go:null}; }).concat(COMMON_TIPS.map(t => ({ic:'💡', text:T(t), go:null})))};
 }
 
 /* ---------- Export / import ---------- */
@@ -520,13 +570,17 @@ function mergeProgress(a1, r1, a2, r2){
 
 (function(){
   const $ = id => document.getElementById(id);
+  if(window.applyI18n) applyI18n(document.body);   // traduction du HTML de la page
+  // hors du français : rappeler que la voix attend les noms de notes français ; PDF du palais mental traduit
+  const FRVOICE = (typeof LANG === 'string' && LANG !== 'fr') ? `<br><span class="frv">${T('🗣 Dis les noms de notes en français : do, ré, mi, fa, sol, la, si.')}</span>` : '';
+  const PDF = (typeof LANG === 'string' && LANG !== 'fr') ? 'palais-mental-A4.' + LANG + '.pdf' : 'palais-mental-A4.pdf';
   const CRUN = 'solfege.v1.courseRun', CRUNS = 'solfege.v1.courseRuns', CACH = 'solfege.v1.courseAch', CLEN = 'solfege.v1.courseLen', CSEEN = 'solfege.v1.courseSeen';
   const load = (k, d) => { try{ const v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; }catch(e){ return d; } };
   const save = (k, v) => { try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } };
   let ach = load(CACH, {}), runs = load(CRUNS, []);
   let len = [20, 50, 100].includes(load(CLEN, 20)) ? load(CLEN, 20) : 20;
   let sel = null;
-  const LENS = [[20, 'Léger'], [50, 'Avancé'], [100, 'Acharné']];
+  const LENS = [[20, T('Léger')], [50, T('Avancé')], [100, T('Acharné')]];
 
   /* ---------- Dessins ---------- */
   const Y0 = 118, STEP = 7, yOf = d => Y0 - STEP*d;
@@ -553,36 +607,36 @@ function mergeProgress(a1, r1, a2, r2){
       ledgers(m.d).forEach(e => { g += `<line x1="${cx-12}" x2="${cx+12}" y1="${yOf(e)}" y2="${yOf(e)}" stroke="${col}" stroke-width="1.4"/>`; });
       g += `<ellipse cx="${cx}" cy="${cy}" rx="7.6" ry="5.6" transform="rotate(-20 ${cx} ${cy})" fill="${col}"/>`;
     });
-    return `<svg class="staff" viewBox="0 0 320 236" role="img" aria-label="Notes du niveau">${g}</svg>`;
+    return `<svg class="staff" viewBox="0 0 320 236" role="img" aria-label="${T('Notes du niveau')}">${g}</svg>`;
   }
 
   /* ---------- Affichage ---------- */
   function micCheck(){
     const ok = window.isSecureContext && navigator.mediaDevices && navigator.mediaDevices.getUserMedia && (window.AudioContext || window.webkitAudioContext);
     $('micWarn').innerHTML = ok
-      ? `<p class="info">🎤 Le parcours se joue uniquement à la voix : il faut autoriser le micro. Validé sur Chrome, Firefox et Safari (macOS).</p>`
-      : `<div class="warn"><b>Pas de micro, pas de parcours.</b> Le parcours se joue uniquement à la voix : dire le nom des notes garde l'attention sur la partition, alors qu'appuyer sur des boutons ralentit trop pour mesurer une lecture fiable. Ce navigateur ou cette adresse ne donne pas accès au micro : ouvre le site en <b>https</b> avec <b>Chrome</b>, <b>Firefox</b> ou <b>Safari</b> (macOS) (validés). En attendant, l'<a href="entrainement.html">entraînement libre</a> fonctionne aussi avec des boutons.</div>`;
+      ? `<p class="info">${T('🎤 Le parcours se joue uniquement à la voix : il faut autoriser le micro. Validé sur Chrome, Firefox et Safari (macOS).')}${FRVOICE}</p>`
+      : `<div class="warn">${T('<b>Pas de micro, pas de parcours.</b> Le parcours se joue uniquement à la voix : dire le nom des notes garde l\'attention sur la partition, alors qu\'appuyer sur des boutons ralentit trop pour mesurer une lecture fiable. Ce navigateur ou cette adresse ne donne pas accès au micro : ouvre le site en <b>https</b> avec <b>Chrome</b>, <b>Firefox</b> ou <b>Safari</b> (macOS) (validés). En attendant, l\'<a href="entrainement.html">entraînement libre</a> fonctionne aussi avec des boutons.')}</div>`;
   }
   function renderBadges(){
     const one = (title, b, lockedTxt) => {
       const m = ['🥉','🥈','🥇'].map((e, i) => `<span class="${[b.bronze, b.silver, b.gold][i] ? 'on' : ''}">${e}</span>`).join('');
-      const lab = b.gold ? 'Or' : b.silver ? 'Argent' : b.bronze ? 'Bronze' : 'Pas encore de badge';
-      return `<div class="badge"><div class="medals">${m}</div><b>${title} · ${lab}</b><small>${lockedTxt || `${b.passed}/${b.total} réussis · ${b.stars} ⭐`}</small>${lockedTxt || b.gold ? '' : `<span class="goal">🎯 ${nextGoal(b, title !== 'Note simple')}</span>`}</div>`;
+      const lab = T(b.gold ? 'Or' : b.silver ? 'Argent' : b.bronze ? 'Bronze' : 'Pas encore de badge');
+      return `<div class="badge"><div class="medals">${m}</div><b>${title} · ${lab}</b><small>${lockedTxt || T`${b.passed}/${b.total} réussis · ${b.stars} ⭐`}</small>${lockedTxt || b.gold ? '' : `<span class="goal">🎯 ${nextGoal(b, title !== T('Note simple'))}</span>`}</div>`;
     };
     const bs = badgeOf(ach, SINGLE_IDS), bd = badgeOf(ach, DUO_IDS), mae = bs.gold && bd.gold;
-    $('badges').innerHTML = one('Note simple', bs) + one('Deux mains', bd, bs.bronze ? '' : '🔒 après le bronze note simple')
-      + `<div class="badge wide"><div class="medals"><span class="${mae ? 'on' : ''}">🎼</span></div><b>Maestro${mae ? ' : bravo !' : ''}</b><small>${mae ? 'Or en note simple et or en Deux mains : tout le parcours avec étoiles.' : 'Décroche l\'or en note simple et l\'or en Deux mains.'}</small></div>`;
+    $('badges').innerHTML = one(T('Note simple'), bs) + one(T('Deux mains'), bd, bs.bronze ? '' : T('🔒 après le bronze note simple'))
+      + `<div class="badge wide"><div class="medals"><span class="${mae ? 'on' : ''}">🎼</span></div><b>Maestro${mae ? T(' : bravo !') : ''}</b><small>${mae ? T('Or en note simple et or en Deux mains : tout le parcours avec étoiles.') : T('Décroche l\'or en note simple et l\'or en Deux mains.')}</small></div>`;
   }
   function renderLen(){
-    $('lenSeg').innerHTML = LENS.map(([n, l]) => `<button class="${n === len ? 'on' : ''}" data-len="${n}">${l}<small>${n} notes</small></button>`).join('');
+    $('lenSeg').innerHTML = LENS.map(([n, l]) => `<button class="${n === len ? 'on' : ''}" data-len="${n}">${l}<small>${T`${n} notes`}</small></button>`).join('');
     $('lenSeg').querySelectorAll('button').forEach(b => b.onclick = () => { len = +b.dataset.len; save(CLEN, len); renderAll(); });
   }
   // Deux conseils tirés au hasard parmi toutes les catégories (au tout début : le mot de bienvenue)
   function renderTips(){
     const pools = advicePools(ach, runs, Date.now(), len);
-    if(!runs.length) pools.base = pools.base.filter(t => /Bienvenue/.test(t.text)), pools.s2 = pools.s3 = pools.prog = [];
+    if(!runs.length) pools.base = pools.base.filter(t => t.welcome), pools.s2 = pools.s3 = pools.prog = [];
     const tips = runs.length ? pickTips(pools) : pools.base.concat(pickTips({sens:pools.sens}, null, 1));
-    $('tips').innerHTML = `<b>Conseils</b>` + tips.map(t => `<div class="tip"><div class="ic">${t.ic}</div><div class="tx">${t.text}${t.go ? `<br><button class="go" data-go="${t.go}"${t.len ? ` data-len="${t.len}"` : ''}>▶ ${LV[t.go].title}${t.len ? ` · ${t.len} notes` : ''}</button>` : ''}</div></div>`).join('');
+    $('tips').innerHTML = `<b>${T('Conseils')}</b>` + tips.map(t => `<div class="tip"><div class="ic">${t.ic}</div><div class="tx">${t.text}${t.go ? `<br><button class="go" data-go="${t.go}"${t.len ? ` data-len="${t.len}"` : ''}>▶ ${LV[t.go].title}${t.len ? ' · ' + T`${t.len} notes` : ''}</button>` : ''}</div></div>`).join('');
     // lien d'un conseil : l'exercice démarre directement
     $('tips').querySelectorAll('[data-go]').forEach(b => b.onclick = () => launch(b.dataset.go, b.dataset.len ? +b.dataset.len : 0));
   }
@@ -593,7 +647,7 @@ function mergeProgress(a1, r1, a2, r2){
     const CHECK = '<svg viewBox="0 0 12 12"><path d="M2.2 6.4 4.9 9 9.8 3.2" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     const mk = !open ? '🔒' : isStar(ach, id) ? '⭐' : isPassed(ach, id) ? CHECK : '';
     const fresh = open && !seenBefore.has(id) && seenBefore.size > 0;
-    return `<button class="lv ${cls}${sel === id ? ' sel' : ''}" data-id="${id}" aria-label="${lv.title}">${lv.idx + 1}${mk ? `<span class="mk${mk === CHECK ? ' ck' : ''}">${mk}</span>` : ''}${fresh ? '<span class="new">nouveau</span>' : ''}</button>`;
+    return `<button class="lv ${cls}${sel === id ? ' sel' : ''}" data-id="${id}" aria-label="${lv.title}">${lv.idx + 1}${mk ? `<span class="mk${mk === CHECK ? ' ck' : ''}">${mk}</span>` : ''}${fresh ? `<span class="new">${T('nouveau')}</span>` : ''}</button>`;
   }
   // Courbe de progression : temps moyen de chaque essai complet, avec les seuils de réussite (2 s) et d'étoile (1 s)
   function curveSvg(id){
@@ -602,7 +656,7 @@ function mergeProgress(a1, r1, a2, r2){
     const W = 320, H = 120, X0 = 30, X1 = W - 8, Y0 = 8, Y1 = H - 18;
     const vmax = Math.max(3, Math.ceil(Math.max(...l.map(r => r.avg))/1000));
     const x = i => X0 + (l.length > 1 ? i*(X1 - X0)/(l.length - 1) : 0), y = ms => Y1 - Math.min(ms/1000, vmax)/vmax*(Y1 - Y0);
-    const u = LV[id].duo ? 'couple' : 'note';
+    const u = LV[id].duo ? T('couple') : T('note'), us = LV[id].duo ? T('couples') : T('notes');
     let g = '';
     for(let v = 0; v <= vmax; v++) g += `<line x1="${X0}" x2="${X1}" y1="${y(v*1000)}" y2="${y(v*1000)}" stroke="#eeeae0" stroke-width="1"/><text x="${X0 - 5}" y="${y(v*1000) + 3.5}" text-anchor="end" font-size="10" fill="#8a877e">${v} s</text>`;
     g += `<line x1="${X0}" x2="${X1}" y1="${y(2000)}" y2="${y(2000)}" stroke="#1a9b4b" stroke-width="1.2" stroke-dasharray="4 3"/>`;
@@ -611,44 +665,45 @@ function mergeProgress(a1, r1, a2, r2){
     l.forEach((r, i) => {
       const c = r.star ? '#d4a017' : r.passed ? '#1a9b4b' : '#fff', st = r.star ? '#d4a017' : r.passed ? '#1a9b4b' : '#3b5bdb';
       const d = new Date(r.t), when = `${d.getDate()}/${d.getMonth() + 1} ${d.getHours()}h${String(d.getMinutes()).padStart(2, '0')}`;
-      g += `<circle cx="${x(i)}" cy="${y(r.avg)}" r="4.5" fill="${c}" stroke="${st}" stroke-width="2"><title>${when} · ${fmtS(r.avg)} par ${u} · ${r.pct} % · ${r.len} ${u}s${r.star ? ' · ⭐' : r.passed ? ' · ✓' : ''}</title></circle>`;
+      g += `<circle cx="${x(i)}" cy="${y(r.avg)}" r="4.5" fill="${c}" stroke="${st}" stroke-width="2"><title>${when} · ${T`${fmtS(r.avg)} par ${u}`} · ${r.pct} % · ${r.len} ${us}${r.star ? ' · ⭐' : r.passed ? ' · ✓' : ''}</title></circle>`;
     });
-    g += `<text x="${X0}" y="${H - 4}" font-size="10" fill="#8a877e">${l.length > 2 ? 'premier essai' : ''}</text><text x="${X1}" y="${H - 4}" text-anchor="end" font-size="10" fill="#8a877e">dernier</text>`;
-    return `<div class="curve"><div class="cap">📉 Ta progression : temps moyen par ${u} sur tes ${l.length} derniers essais complets<br><span style="color:#0e6b33">╌ réussite &lt; 2 s ● réussi</span> · <span style="color:#6b4d00">╌ étoile &lt; 1 s ● étoile</span></div><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Courbe du temps moyen par essai">${g}</svg></div>`;
+    g += `<text x="${X0}" y="${H - 4}" font-size="10" fill="#8a877e">${l.length > 2 ? T('premier essai') : ''}</text><text x="${X1}" y="${H - 4}" text-anchor="end" font-size="10" fill="#8a877e">${T('dernier')}</text>`;
+    return `<div class="curve"><div class="cap">${T`📉 Ta progression : temps moyen par ${u} sur tes ${l.length} derniers essais complets`}<br><span style="color:#0e6b33">${T('╌ réussite &lt; 2 s ● réussi')}</span> · <span style="color:#6b4d00">${T('╌ étoile &lt; 1 s ● étoile')}</span></div><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${T('Courbe du temps moyen par essai')}">${g}</svg></div>`;
   }
   function detailHtml(id){
     const lv = LV[id], open = isOpen(ach, id), a = ach[id] || {};
-    const u = lv.duo ? 'couples' : 'notes';
-    const st = !open ? ['lock', '🔒 verrouillé'] : a.star ? ['star', '⭐ étoile'] : a.passed ? ['pass', '✓ réussi'] : ['open', 'à réussir'];
+    const u = lv.duo ? T('couples') : T('notes');
+    const st = !open ? ['lock', T('🔒 verrouillé')] : a.star ? ['star', T('⭐ étoile')] : a.passed ? ['pass', T('✓ réussi')] : ['open', T('à réussir')];
     let h = `<div class="detail st-${st[0]}" id="lvl-${id}"><h3>${lv.title}<span class="st">${st[1]}</span></h3>`;
     if(!lv.duo){
       const newK = new Set(lv.newNotes.map(key));
       const ns = lv.notes.slice().sort((x, y) => x.d - y.d);
       h += `<div class="nl">${ns.map(n => `<span class="${newK.has(key(n)) ? 'nw' : ''}">${noteName(n.d)}</span>`).join(' · ')}</div>`;
-      if(lv.newNotes.length) h += `<p class="mute">En bleu : ${lv.newNotes.length > 1 ? 'les nouvelles notes' : 'la nouvelle note'} de ce niveau.</p>`;
+      if(lv.newNotes.length) h += `<p class="mute">${lv.newNotes.length > 1 ? T('En bleu : les nouvelles notes de ce niveau.') : T('En bleu : la nouvelle note de ce niveau.')}</p>`;
       h += staffSvg(lv);
       // Figurines seulement pour les nouvelles notes des parcours d'interlignes (pas pour « Toute la gamme »)
       const figs = lv.palace && lv.branch !== 'E' ? lv.newNotes.filter(n => FIGS[key(n)]) : [];
-      if(figs.length) h += `<div class="mute">🏛 Palais mental · <a href="palais-mental-A4.pdf" target="_blank" rel="noopener">voir la planche complète (PDF)</a></div><div class="figs">${figs.map(n => `<div class="fig">${FIGS[key(n)].svg}<span><b>${noteName(n.d)}</b>${FIGS[key(n)].name}</span></div>`).join('')}</div>`;
+      if(figs.length) h += `<div class="mute">${T('🏛 Palais mental')} · <a href="${PDF}" target="_blank" rel="noopener">${T('voir la planche complète (PDF)')}</a></div><div class="figs">${figs.map(n => `<div class="fig">${FIGS[key(n)].svg}<span><b>${noteName(n.d)}</b>${T(FIGS[key(n)].name)}</span></div>`).join('')}</div>`;
     } else {
-      h += `<p>Une note en clé de fa et une note en clé de sol, sur ${lv.pos === 'lines' ? 'les lignes' : lv.pos === 'spaces' ? 'les interlignes' : 'toute la portée'}. Lis <b>fa puis sol</b>.</p>`;
+      h += `<p>${lv.pos === 'lines' ? T('Une note en clé de fa et une note en clé de sol, sur les lignes. Lis <b>fa puis sol</b>.') : lv.pos === 'spaces' ? T('Une note en clé de fa et une note en clé de sol, sur les interlignes. Lis <b>fa puis sol</b>.') : T('Une note en clé de fa et une note en clé de sol, sur toute la portée. Lis <b>fa puis sol</b>.')}</p>`;
     }
     h += `<p class="mute">${lv.tip || ''}</p>`;
-    const u1 = lv.duo ? 'couple' : 'note';
-    h += `<div class="goal">🗣 Dis le nom des ${lv.duo ? 'couples (fa puis sol)' : 'notes'} à voix haute, en lisant en avance : ${lv.look} ${u} visibles.<br>✅ Pour débloquer la suite : au moins 98 % du premier coup et moins de 2 s par ${u1}.<br>⭐ Pour l'étoile : 100 % et moins de 1 s par ${u1}.</div>`;
+    const u1 = lv.duo ? T('couple') : T('note');
+    h += `<div class="goal">${lv.duo ? T`🗣 Dis le nom des couples (fa puis sol) à voix haute, en lisant en avance : ${lv.look} couples visibles.` : T`🗣 Dis le nom des notes à voix haute, en lisant en avance : ${lv.look} notes visibles.`}<br>${T`✅ Pour débloquer la suite : au moins 98 % du premier coup et moins de 2 s par ${u1}.`}<br>${T`⭐ Pour l'étoile : 100 % et moins de 1 s par ${u1}.`}</div>`;
     const tries = attemptsOf(ach, runs, id);
-    if(tries && tries.length) h += `<div class="tries">🔁 ${tries.length} essai${tries.length > 1 ? 's' : ''} ${isPassed(ach, id) ? 'vers l\'étoile depuis la réussite' : 'sur ce niveau'}</div>`;
+    if(tries && tries.length){ const n = tries.length, pz = isPassed(ach, id);
+      h += `<div class="tries">🔁 ${pz ? (n > 1 ? T`${n} essais vers l'étoile depuis la réussite` : T`${n} essai vers l'étoile depuis la réussite`) : (n > 1 ? T`${n} essais sur ce niveau` : T`${n} essai sur ce niveau`)}</div>`; }
     h += curveSvg(id);
-    if(a.best) h += `<div class="best">Meilleur résultat : ${a.best.pct} % · ${(a.best.avg/1000).toFixed(2)} s par ${lv.duo ? 'couple' : 'note'} (${a.best.len} ${u})${a.star ? ` · ⭐ obtenue en ${a.starLen} ${u}` : a.passed ? ` · ✓ réussi en ${a.passLen} ${u}` : ''}</div>`;
+    if(a.best) h += `<div class="best">${T`Meilleur résultat : ${a.best.pct} % · ${DEC((a.best.avg/1000).toFixed(2))} s par ${u1} (${a.best.len} ${u})`}${a.star ? ' · ' + T`⭐ obtenue en ${a.starLen} ${u}` : a.passed ? ' · ' + T`✓ réussi en ${a.passLen} ${u}` : ''}</div>`;
     if(!open) h += `<div class="locked">🔒 ${lockReason(ach, id)}</div>`;
     const ln = LENS.find(x => x[0] === len)[1];
     // Da capo : seulement en Acharné (100), sur un niveau ouvert dont l'étoile n'est pas encore décrochée
     const dc = open && len === 100 && !a.star;
-    const lb = `<button class="launch" data-launch="${id}" ${open ? '' : 'disabled'}>${open ? `▶ Lancer · ${ln} (${len} ${u})` : 'Verrouillé'}</button>`;
+    const lb = `<button class="launch" data-launch="${id}" ${open ? '' : 'disabled'}>${open ? T`▶ Lancer · ${ln} (${len} ${u})` : T('Verrouillé')}</button>`;
     if(dc){
       const mx = a.passed ? 0 : len - Math.ceil(0.98*len - 1e-9);
       h += `<div class="lrow">${lb}<button class="dcb" data-dacapo="${id}" aria-label="Da capo" title="Da capo">🔁<small>Da capo</small></button></div>`;
-      h += `<p class="mute dch">🔁 <b>Da capo</b> : ${a.passed ? 'à la 1ʳᵉ erreur' : `à la ${mx + 1}ᵉ erreur`}, la série reprend toute seule depuis le début, jusqu'${a.passed ? 'à l\'étoile' : 'au vert'}.</p></div>`;
+      h += `<p class="mute dch">🔁 <b>Da capo</b> : ${a.passed ? T('à la 1ʳᵉ erreur, la série reprend toute seule depuis le début, jusqu\'à l\'étoile.') : T`à la ${mx + 1}ᵉ erreur, la série reprend toute seule depuis le début, jusqu'au vert.`}</p></div>`;
     } else h += lb + '</div>';
     return h;
   }
@@ -664,8 +719,8 @@ function mergeProgress(a1, r1, a2, r2){
   function renderLevels(){
     $('single').innerHTML = BRANCHES.map(b => branchCard(b, LEVELS.filter(l => l.branch === b.id).map(l => l.id))).join('');
     const duoOpen = badgeOf(ach, SINGLE_IDS).bronze;
-    $('duo').innerHTML = (duoOpen ? '' : `<p class="mute">🔒 Se débloque avec le badge bronze note simple. Les trois niveaux s'ouvrent alors ensemble ; mêmes règles, mesurées par couple.</p>`)
-      + branchCard({id:'P', title:'Deux mains', clef:'duo'}, DUO_IDS, duoOpen ? '' : 'duo-lock');
+    $('duo').innerHTML = (duoOpen ? '' : `<p class="mute">${T('🔒 Se débloque avec le badge bronze note simple. Les trois niveaux s\'ouvrent alors ensemble ; mêmes règles, mesurées par couple.')}</p>`)
+      + branchCard({id:'P', title:T('Deux mains'), clef:'duo'}, DUO_IDS, duoOpen ? '' : 'duo-lock');
     document.querySelectorAll('.lv').forEach(b => b.onclick = () => { sel = sel === b.dataset.id ? null : b.dataset.id; renderLevels(); });
     document.querySelectorAll('[data-launch]').forEach(b => b.onclick = () => launch(b.dataset.launch, b.dataset.len ? +b.dataset.len : 0));
     document.querySelectorAll('[data-dacapo]').forEach(b => b.onclick = () => launch(b.dataset.dacapo, 0, true));
@@ -679,16 +734,16 @@ function mergeProgress(a1, r1, a2, r2){
   function launch(id, boostLen, dacapo){
     const lv = LV[id];
     if(!lv || !isOpen(ach, id)) return;
-    const bt = lv.duo ? 'Deux mains' : (BRANCHES.find(b => b.id === lv.branch) || {}).title;
+    const bt = lv.duo ? T('Deux mains') : (BRANCHES.find(b => b.id === lv.branch) || {}).title;
     const cfg = {id, title:lv.title, branch:bt, len:boostLen || len, boost:!!boostLen, dacapo:!!dacapo,
                  duo:lv.duo, pos:lv.pos || 'all', notes:lv.notes, tip:lv.tip, look:lv.look,
                  // pour l'écran de fin : branche, badges et Maestro
                  ctx:{branch:LEVELS.filter(l => l.branch === lv.branch).map(l => l.id), branchTitle:bt, single:SINGLE_IDS, duo:DUO_IDS}};
     if(lv.palace && lv.branch !== 'E'){
       const figs = lv.newNotes.filter(n => FIGS[key(n)]).slice(0, 4);
-      if(figs.length) cfg.tip = '🏛 ' + figs.map(n => `${noteName(n.d)} = ${FIGS[key(n)].name}`).join(' · ');
+      if(figs.length) cfg.tip = '🏛 ' + figs.map(n => `${noteName(n.d)} = ${T(FIGS[key(n)].name)}`).join(' · ');
     }
-    if(!save(CRUN, cfg)){ alertBox('Impossible d\'enregistrer le niveau : le stockage du navigateur est bloqué.'); return; }
+    if(!save(CRUN, cfg)){ alertBox(T('Impossible d\'enregistrer le niveau : le stockage du navigateur est bloqué.')); return; }
     location.href = 'entrainement.html#parcours';
   }
   function alertBox(t){ $('micWarn').innerHTML = `<div class="warn">${t}</div>`; }
@@ -697,18 +752,18 @@ function mergeProgress(a1, r1, a2, r2){
   $('expBtn').onclick = async () => {
     const code = encodeProgress(ach, runs);
     $('expBox').hidden = false; $('expBox').value = code;
-    try{ await navigator.clipboard.writeText(code); $('expMsg').textContent = 'Code copié !'; }
-    catch(e){ $('expBox').select(); $('expMsg').textContent = 'Sélectionne le code et copie-le.'; }
+    try{ await navigator.clipboard.writeText(code); $('expMsg').textContent = T('Code copié !'); }
+    catch(e){ $('expBox').select(); $('expMsg').textContent = T('Sélectionne le code et copie-le.'); }
   };
   $('impBtn').onclick = () => {
     try{
       const o = decodeProgress($('impBox').value);
       const m = mergeProgress(ach, runs, o.ach, o.runs);
       ach = m.ach; runs = m.runs;
-      if(!save(CACH, ach) || !save(CRUNS, runs)) throw new Error('stockage du navigateur bloqué');
-      $('impMsg').textContent = 'Progression importée et fusionnée.'; $('impBox').value = '';
+      if(!save(CACH, ach) || !save(CRUNS, runs)) throw new Error(T('stockage du navigateur bloqué'));
+      $('impMsg').textContent = T('Progression importée et fusionnée.'); $('impBox').value = '';
       renderAll();
-    }catch(e){ $('impMsg').textContent = 'Import impossible : ' + e.message + '.'; }
+    }catch(e){ $('impMsg').textContent = T('Import impossible :') + ' ' + e.message + '.'; }
   };
 
   /* ---------- Conseils de départ ---------- */
@@ -717,13 +772,13 @@ function mergeProgress(a1, r1, a2, r2){
     let i = 0;
     const draw = () => {
       const t = START_TIPS[i], last = i === START_TIPS.length - 1;
-      $('ob').innerHTML = `<div class="ob" role="dialog" aria-modal="true" aria-label="Conseils avant de commencer"><div class="box">
-        <div class="k">AVANT DE COMMENCER · ${i + 1}/${START_TIPS.length}</div>
+      $('ob').innerHTML = `<div class="ob" role="dialog" aria-modal="true" aria-label="${T('Conseils avant de commencer')}"><div class="box">
+        <div class="k">${T('AVANT DE COMMENCER')} · ${i + 1}/${START_TIPS.length}</div>
         <div class="pic">${t.ic}</div>
-        <h3>${t.t}</h3><p>${t.x}</p>
+        <h3>${T(t.t)}</h3><p>${T(t.x)}</p>${i === 1 ? FRVOICE : ''}
         <div class="dots">${START_TIPS.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</div>
-        ${last ? `<label><input type="checkbox" id="obSkip"${load(OBSKIP, false) ? ' checked' : ''}> Ne plus afficher ces conseils au démarrage</label>` : ''}
-        <div class="row">${i ? '<button id="obPrev">← Précédent</button>' : ''}<button class="pri" id="obNext">${last ? 'C\'est parti !' : 'Suivant →'}</button></div>
+        ${last ? `<label><input type="checkbox" id="obSkip"${load(OBSKIP, false) ? ' checked' : ''}> ${T('Ne plus afficher ces conseils au démarrage')}</label>` : ''}
+        <div class="row">${i ? `<button id="obPrev">${T('← Précédent')}</button>` : ''}<button class="pri" id="obNext">${last ? T('C\'est parti !') : T('Suivant →')}</button></div>
       </div></div>`;
       if(i) $('obPrev').onclick = () => { i--; draw(); };
       $('obNext').onclick = () => {
