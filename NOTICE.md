@@ -19,6 +19,7 @@ Ces éléments gardent leur propre licence ; ils ne sont pas couverts par la GPL
 |---|---|---|---|
 | Sons de piano (29 notes, rééchantillonnées et raccourcies) | intégrés dans `entrainement.html` | [Salamander Grand Piano](https://github.com/sfzinstruments/SalamanderGrandPiano), Alexander Holm (Yamaha C5) | CC BY 3.0 |
 | Modèle de reconnaissance vocale `vosk-model-small-fr-0.22` | `model.tar.gz` | [Alpha Cephei](https://alphacephei.com/vosk/models) | voir la page des modèles Vosk (Apache 2.0 pour la plupart des modèles : [`LICENSES/Apache-2.0.txt`](LICENSES/Apache-2.0.txt)) |
+| Modèle de reconnaissance vocale anglais `vosk-model-small-en-us-0.15` | `model.en.tar.gz` | [Alpha Cephei](https://alphacephei.com/vosk/models) | Apache 2.0 : [`LICENSES/Apache-2.0.txt`](LICENSES/Apache-2.0.txt) |
 | Bibliothèque de reconnaissance `vosk-browser` 0.0.8 | chargée depuis le CDN jsDelivr, non incluse | [ccoreilly/vosk-browser](https://github.com/ccoreilly/vosk-browser) | Apache 2.0 |
 | Son « ding » des notes corrigées | intégré dans `entrainement.html` | Fabrice MOUGIN | CC0 1.0 (domaine public) : [`LICENSES/CC0-1.0.txt`](LICENSES/CC0-1.0.txt) |
 | Icône clé de sol (favicon) | intégrée dans `index.html`, `entrainement.html` et `parcours.html` | Judith MOUGIN | CC0 1.0 (domaine public) : [`LICENSES/CC0-1.0.txt`](LICENSES/CC0-1.0.txt) |

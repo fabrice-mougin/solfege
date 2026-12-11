@@ -9,7 +9,8 @@
 <head>
 <meta charset="utf-8">
 <script>
-/* Langue de l'interface : choix mémorisé, sinon langue du navigateur. Les noms de notes restent do ré mi. */
+/* Langue de l'interface : choix mémorisé, sinon langue du navigateur.
+   Noms de notes : do ré mi (voix française) sauf en anglais : lettres C D E… (voix anglaise, Do central = C4). */
 (function(){
   var L = ['fr','en','es','de','it','pt','nl','pl','ro','ca'], l = null;
   try{ l = localStorage.getItem('solfege.v1.lang'); }catch(e){}
@@ -19,6 +20,9 @@
     for(var i = 0; i < n.length; i++){ var c = String(n[i] || '').slice(0, 2).toLowerCase(); if(L.indexOf(c) >= 0){ l = c; break; } }
   }
   window.LANGS = L; window.LANG = l; window.I18N = window.I18N || {};
+  window.NOTE_SYS = l === 'en'
+    ? {names:['C','D','E','F','G','A','B'], words:['c','d','e','f','g','a','b'], oct:4, voice:'en', model:'model.en.tar.gz'}
+    : {names:['Do','Ré','Mi','Fa','Sol','La','Si'], words:['do','ré','mi','fa','sol','la','si'], oct:3, voice:'fr', model:'model.tar.gz'};
   document.documentElement.lang = l;
   // T('texte français') ou T`texte ${x}` : renvoie la traduction ({0}, {1}… ou {nom} pour les valeurs)
   window.T = function(s){
@@ -122,7 +126,7 @@
   const sel = document.getElementById('lang');
   sel.innerHTML = (window.LANGS || ['fr']).map(l => `<option value="${l}"${l === window.LANG ? ' selected' : ''}>${NAMES_L[l]}</option>`).join('');
   sel.onchange = () => { try{ localStorage.setItem('solfege.v1.lang', sel.value); }catch(e){} location.reload(); };
-  if(window.LANG && window.LANG !== 'fr'){
+  if(window.LANG && window.LANG !== 'fr' && !(window.NOTE_SYS && window.NOTE_SYS.voice === window.LANG)){
     const p = document.createElement('p'); p.className = 'mute frv';
     p.textContent = T('🗣 Dis les noms de notes en français : do, ré, mi, fa, sol, la, si.');
     document.querySelector('h1').insertAdjacentElement('afterend', p);

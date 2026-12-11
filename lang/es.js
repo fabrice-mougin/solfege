@@ -462,5 +462,6 @@ Object.assign(window.I18N, {
 "10 % des notes": "10 % de las notas",
 "20 % des notes": "20 % de las notas",
 "30 % des notes": "30 % de las notas",
-"50 % des notes": "50 % de las notas"
+"50 % des notes": "50 % de las notas",
+"Inversé : fa d'abord": "Al revés: primero fa"
 });

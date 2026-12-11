@@ -60,7 +60,7 @@ Il percorso si gioca **con la voce** (parole pronunciate), con **4 note visibili
 - ▶️ **Un clic per giocare**: la scheda del livello ricorda le regole; «Inizia» avvia subito l'esercizio, come i link dei consigli.
 - 🎨 **La cornice della scheda** indica lo stato del livello: oro per una stella, verde per un livello superato, blu per un livello da superare, tratteggiata per un livello bloccato.
 - 🔁 **Da capo** (in Accanito, 100 note): un piccolo pulsante accanto a «Inizia» per i veri accaniti. Appena l'obiettivo diventa impossibile (il 3° errore quando punti al verde, il 1° quando punti alla stella, o una media troppo lenta alla fine), la serie ricomincia da sola dall'inizio, senza toccare lo schermo, fino al successo. Solo il tentativo riuscito entra nella cronologia; dopo, «Inizia» torna un normale Accanito. *Da capo* è l'indicazione su una partitura che chiede di riprendere il brano dall'inizio.
-- 🏛 **Palazzo della memoria**: i livelli degli spazi mostrano la figura di ogni nuova nota (il faro per il Fa3, il coniglio per il La3…).
+- 🏛 **Palazzo della memoria**: i livelli degli spazi mostrano la figura di ogni nuova nota (il faro per il Fa3, il lama per il La3…).
 - 📉 **I tuoi progressi**: ogni livello mostra la curva del tuo tempo medio, tentativo dopo tentativo, con le soglie di superamento e di stella. Anche quando ristagni, vedi che avanza.
 - 😮 **Per un soffio?** La schermata finale ti dice cosa mancava («1 errore di troppo», «ti mancavano 0,3 s per nota») e festeggia i tuoi 🏅 record personali di precisione e velocità.
 - 🔁 **Contatore di tentativi**: il numero di partite complete su un livello dal tuo ultimo successo. Torna a zero a ogni livello superato e sparisce con la stella.
@@ -113,7 +113,7 @@ Appare una nota e tu dici il suo nome. In caso di errore la nota diventa rossa e
 
 ### Il palazzo della memoria degli spazi
 
-Un aiuto mnemonico da stampare: ogni spazio ha la sua figura (una manta per il Ré, una fascina di legna per il Fa, un lazo per il La, un dodo per il Do…). Le figure si basano su giochi di parole francesi (*raie* ≈ ré, *fagot* ≈ fa…), per questo la parola francese è indicata tra parentesi. Il link è nella schermata iniziale: **[palais-mental-A4.it.pdf](palais-mental-A4.it.pdf)**.
+Un aiuto mnemonico da stampare, pensato in italiano: ogni spazio ha una figura il cui nome comincia con la sua nota. Una **re**nna per il Ré1, un **fa**ntasma per il Fa1, una **la**mpadina per il La1, un **do**minò per il Do2, il **mi**ele per il Mi2, il **re** (la sua corona) per il Ré3, un **la**ma per il La3, un **sol**datino di piombo per il Sol4… e una **si**rena sotto ogni riga di Do. Il link è nella schermata iniziale: **[palais-mental-A4.it.pdf](palais-mental-A4.it.pdf)**.
 
 <p align="center">
   <img src="docs/screenshots/09-palais-mental.png" width="320" alt="Palazzo della memoria degli spazi, A4 da stampare">
@@ -219,7 +219,7 @@ L'app parla **10 lingue**: francese, inglese, spagnolo, tedesco, italiano, porto
 - Tutto è tradotto: pulsanti, impostazioni, messaggi, consigli, schede, schermate finali, queste istruzioni e il palazzo della memoria da stampare.
 - **I nomi delle note non cambiano**: do, ré, mi, fa, sol, la, si, in tutte le lingue.
 - **La voce resta in francese**: il riconoscimento vocale aspetta i nomi delle note francesi («do, ré, mi…»), qualunque sia la lingua dell'interfaccia. L'app lo ricorda nelle altre lingue.
-- Le figure del palazzo della memoria si basano su giochi di parole francesi (*phare* per il Fa, *lapin* per il La…): nelle altre lingue la parola francese è indicata tra parentesi.
+- Il palazzo della memoria in italiano ha le sue figure: ogni nome comincia con la sua nota (*renna* = re, *fantasma* = fa, *lama* = la…). Lo stesso vale per lo spagnolo, il catalano, il rumeno e il portoghese. Nelle altre lingue le figure si basano su giochi di parole francesi e la parola francese è indicata tra parentesi.
 
 ---
 

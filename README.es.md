@@ -60,7 +60,7 @@ El recorrido se juega **con la voz** (palabras habladas), con **4 notas visibles
 - ▶️ **Un clic para jugar**: la ficha del nivel recuerda las reglas; «Empezar» lanza el ejercicio directamente, igual que los enlaces de los consejos.
 - 🎨 **El marco de la ficha** indica el estado del nivel: oro para una estrella, verde para un nivel superado, azul para un nivel por superar, punteado para un nivel bloqueado.
 - 🔁 **Da capo** (en Incansable, 100 notas): un pequeño botón junto a «Empezar» para los auténticos incansables. En cuanto el objetivo se vuelve imposible (el 3.er error cuando apuntas al verde, el 1.º cuando apuntas a la estrella, o una media demasiado lenta al final), la serie vuelve a empezar sola desde el principio, sin tocar la pantalla, hasta conseguirlo. Solo el intento logrado entra en el historial; después, «Empezar» vuelve a ser un Incansable normal. *Da capo*, en italiano «desde la cabeza», es la indicación de una partitura que pide volver a empezar la pieza desde el principio.
-- 🏛 **Palacio mental**: los niveles de espacios muestran la figura de cada nota nueva (el faro para el Fa3, el conejo para el La3…).
+- 🏛 **Palacio mental**: los niveles de espacios muestran la figura de cada nota nueva (el faro para el Fa3, el lagarto para el La3…).
 - 📉 **Tu progreso**: cada nivel muestra la curva de tu tiempo medio, intento tras intento, con los umbrales de superación y de estrella. Incluso cuando te atascas, ves que avanza.
 - 😮 **¿Por muy poco?** La pantalla final te dice lo que faltó («1 error de más», «te faltaron 0,3 s por nota») y celebra tus 🏅 récords personales de precisión y velocidad.
 - 🔁 **Contador de intentos**: el número de partidas completas en un nivel desde tu último éxito. Vuelve a cero cada vez que superas un nivel y desaparece con la estrella.
@@ -113,7 +113,7 @@ Aparece una nota y dices su nombre. Si fallas, la nota se vuelve roja y la app e
 
 ### El palacio mental de los espacios
 
-Una ayuda mnemotécnica para imprimir: cada espacio tiene su figura (una mantarraya para el Ré, un haz de leña para el Fa, un lazo para el La, un dodo para el Do…). Las figuras se basan en juegos de palabras franceses (*raie* ≈ ré, *fagot* ≈ fa…), por eso la palabra francesa aparece entre paréntesis. El enlace está en la pantalla de inicio: **[palais-mental-A4.es.pdf](palais-mental-A4.es.pdf)**.
+Una ayuda mnemotécnica para imprimir, pensada en español: cada espacio tiene una figura cuyo nombre empieza por su nota. Un **re**no para el Ré1, un **fa**ntasma para el Fa1, un **la**zo para el La1, un **do**minó para el Do2, **mi**el para el Mi2, un **la**garto para el La3, un **sol**dadito de plomo para el Sol4… y una **si**erra bajo cada línea de Do. El enlace está en la pantalla de inicio: **[palais-mental-A4.es.pdf](palais-mental-A4.es.pdf)**.
 
 <p align="center">
   <img src="docs/screenshots/09-palais-mental.png" width="320" alt="Palacio mental de los espacios, A4 para imprimir">
@@ -219,7 +219,7 @@ La app habla **10 idiomas**: francés, inglés, español, alemán, italiano, por
 - Todo está traducido: botones, ajustes, mensajes, consejos, fichas, pantallas finales, este manual y el palacio mental para imprimir.
 - **Los nombres de las notas no cambian**: do, ré, mi, fa, sol, la, si, en todos los idiomas.
 - **La voz sigue en francés**: el reconocimiento de voz espera los nombres de notas franceses («do, ré, mi…»), sea cual sea el idioma de la interfaz. La app lo recuerda en los demás idiomas.
-- Las figuras del palacio mental se basan en juegos de palabras franceses (*phare* para el Fa, *lapin* para el La…): en los demás idiomas, la palabra francesa aparece entre paréntesis.
+- El palacio mental en español tiene sus propias figuras: cada nombre empieza por su nota (*reno* = re, *fantasma* = fa, *lagarto* = la…). Lo mismo vale para el italiano, el catalán, el rumano y el portugués. En los demás idiomas, las figuras se basan en juegos de palabras franceses y la palabra francesa aparece entre paréntesis.
 
 ---
 

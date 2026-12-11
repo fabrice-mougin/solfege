@@ -2,7 +2,7 @@
    Avec Internet : la version en ligne est servie et la copie mise à jour.
    Sans Internet : la copie est servie. Le modèle vocal n'est pas copié ici :
    la bibliothèque de reconnaissance le garde elle-même dans le navigateur (IndexedDB). */
-const VERSION = '00b02b03a5';
+const VERSION = 'd8c4ee57b8';
 const CACHE = 'solfege-' + VERSION;
 const CORE = ['./', 'index.html', 'entrainement.html', 'parcours.html', 'solfege.html', 'palais-mental-A4.pdf',
               'manifest.json', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png',

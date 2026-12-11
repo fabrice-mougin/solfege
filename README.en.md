@@ -4,11 +4,11 @@
 
 **Struggling to read music? This app is made for you.**
 
-Whether you are a beginner who still mixes up Fa and La in the bass clef, or you already read well and want to **read faster and look ahead** like a real sight-reader, this little app trains you a few minutes a day, right on your phone.
+Whether you are a beginner who still mixes up F and A in the bass clef, or you already read well and want to **read faster and look ahead** like a real sight-reader, this little app trains you a few minutes a day, right on your phone.
 
 👉 **[Try it now](https://fabrice-mougin.github.io/solfege/)** (guided path or free practice): nothing to install, no account, it works in the browser.
 
-> The app uses the fixed-do note names **do, ré, mi, fa, sol, la, si** in every language, and the voice recognition expects them **in French**. The screenshots below show the French interface.
+> In English, the app uses the letter names **C, D, E, F, G, A, B**, with **middle C = C4**, and the voice recognition understands them **in English**. The screenshots below show the French interface (do, ré, mi…).
 
 <p align="center">
   <img src="docs/screenshots/04-anticipation-etoile.png" width="260" alt="Game in look-ahead mode with the star keyboard">
@@ -22,14 +22,14 @@ Whether you are a beginner who still mixes up Fa and La in the bass clef, or you
 
 ## Why this app?
 
-- **On the grand staff, like at the piano**: treble and bass clef, with ledger lines above, below and around middle C (from Do1 to Do5).
-- **Answer however you like**: with buttons, by **singing** the note, or simply by **saying its name** (“do, ré, mi…”).
+- **On the grand staff, like at the piano**: treble and bass clef, with ledger lines above, below and around middle C (from C2 to C6).
+- **Answer however you like**: with buttons, by **singing** the note, or simply by **saying its name** (“C, D, E…”).
 - **A guided path**: progressive levels played by voice, with locks, stars, badges and personalised tips.
 - **One note or two hands**: read one note at a time, or a bass clef + treble clef pair, as at the piano.
 - **It adapts to your level**: a helper ruler to begin with, a single clef, lines or spaces only, then look-ahead up to 6 notes for the fastest.
 - **It remembers your mistakes** and brings them back in the next game until they are fixed.
 - **You see your progress**: score, time per note, curves and history.
-- **In 10 languages**: French, English, Spanish, German, Italian, Portuguese, Dutch, Polish, Romanian and Catalan. Note names stay do, ré, mi…
+- **In 10 languages**: French, English, Spanish, German, Italian, Portuguese, Dutch, Polish, Romanian and Catalan. In English the notes are C, D, E…; the other languages use do, ré, mi…
 - **Everything stays with you**: no account, no data sent over the Internet (even the speech recognition runs in your browser).
 
 ---
@@ -44,10 +44,10 @@ The path is played **by voice** (spoken words), with **4 visible notes** to lear
 
 | Path | Levels |
 |---|---|
-| Treble clef – lines | Mi Sol → + Si → + Ré → + Fa → + Do3 and La4 |
-| Bass clef – lines | Fa La → + Ré → + Si → + Sol → + Mi1 → + Do1 → + Do3 |
-| Treble clef – spaces 🏛 | Fa La → + Do → + Mi → + Ré3 and Sol4 → + Si4 |
-| Bass clef – spaces 🏛 | Sol Mi → + Do → + La → + Si2 → + Fa1 and Ré1 |
+| Treble clef – lines | E G → + B → + D → + F → + C4 and A5 |
+| Bass clef – lines | F A → + D → + B → + G → + E2 → + C2 → + C4 |
+| Treble clef – spaces 🏛 | F A → + C → + E → + D4 and G5 → + B5 |
+| Bass clef – spaces 🏛 | G E → + C → + A → + B3 → + F2 and D2 |
 | Full range | all lines, all spaces, then everything |
 | Two hands 🎹 | lines, spaces, everything |
 
@@ -60,7 +60,7 @@ The path is played **by voice** (spoken words), with **4 visible notes** to lear
 - ▶️ **One click to play**: the level card recalls the rules; “Start” launches the exercise straight away, like the links in the tips.
 - 🎨 **The card's frame** shows the level's state: gold for a star, green for a passed level, blue for a level to pass, dotted for a locked level.
 - 🔁 **Da capo** (in Die-hard, 100 notes): a small button next to “Start” for the truly determined. As soon as the goal becomes impossible (the 3rd mistake when aiming for green, the 1st when aiming for the star, or an average that is too slow at the end), the series starts again by itself from the beginning, without touching the screen, until you succeed. Only the successful attempt goes into the history; after that, “Start” goes back to a normal Die-hard. *Da capo*, Italian for “from the head”, is the marking on a score that tells you to go back to the beginning of the piece.
-- 🏛 **Mental palace**: the space levels show the figure of each new note (the lighthouse for Fa3, the rabbit for La3…).
+- 🏛 **Mental palace**: the space levels show the figure of each new note (the flower for F4, the anchor for A4…).
 - 📉 **Your progress**: each level shows the curve of your average time, attempt after attempt, with the pass and star thresholds. Even when you are stuck, you can see it moving.
 - 😮 **Just missed it?** The end screen tells you what was missing (“1 mistake too many”, “you were 0.3 s per note short”), and celebrates your 🏅 personal bests for accuracy and speed.
 - 🔁 **Attempt counter**: the number of complete games on a level since your last success. It resets to zero each time you pass a level and disappears with the star.
@@ -100,7 +100,7 @@ A note appears, you give its name. After a mistake, the note turns red and the a
 
 ### Focused work: one clef, lines or spaces, and the thirds ruler
 
-- **Thirds ruler** (left or right): it recalls the chain **do mi sol si ré fa la do**, laid on the lines, with the Do notes in red. That's the trick that does it all: each line is a third above the previous one. In the spaces, the chain continues the same way.
+- **Thirds ruler** (left or right): it recalls the chain **C E G B D F A C**, laid on the lines, with the C notes in red. That's the trick that does it all: each line is a third above the previous one. In the spaces, the chain continues the same way.
 - **Clef**: *treble and bass* (grand staff), *treble clef only* or *bass clef only*. The staff you are not working on stays visible but faded, to keep your landmarks.
 - **Notes to read**: *lines and spaces*, *lines only* or *spaces only*.
 - **Everything combines**: for example treble clef + spaces only + ruler on the right to work only on the spaces of the treble clef. The ruler, the review of missed notes, the statistics and the history follow your selection automatically.
@@ -113,7 +113,7 @@ A note appears, you give its name. After a mistake, the note turns red and the a
 
 ### The mental palace for the spaces
 
-A printable memory aid: each space has its own figure (a manta ray for Ré, a bundle of sticks for Fa, a lasso for La, a dodo for Do…). The figures are based on French puns (*raie* ≈ ré, *fagot* ≈ fa…), so the French word is given in brackets. The link is on the home screen: **[palais-mental-A4.en.pdf](palais-mental-A4.en.pdf)**.
+A printable memory aid, made for English: each space has a picture that starts with the letter of its note, like an alphabet book. A **d**uck for D2, a **f**ish for F2, an **a**pple for A2, a **c**ake for C3, an **e**gg for E3, a **g**uitar for G3, a **d**rum for D4, a **f**lower for F4, an **a**nchor for A4, a **c**at for C5, an **e**lephant for E5, **g**rapes for G5… and a **b**alloon under each C line (blue, yellow, red). The link is on the start screen: **[palais-mental-A4.en.pdf](palais-mental-A4.en.pdf)**.
 
 <p align="center">
   <img src="docs/screenshots/09-palais-mental.png" width="320" alt="Mental palace for the spaces, A4 to print">
@@ -129,15 +129,15 @@ Choose **from 2 to 6 visible notes**: the note to play is in the blue frame (in 
 
 ### The star keyboard
 
-**Do in the centre**, the other notes in a circle around it (Ré at the top, then Mi, Fa, Sol, La, Si). No more crossing the screen to go from Si to Do: each note is one step from the centre and each direction becomes a reflex.
+**C in the centre**, the other notes in a circle around it (D at the top, then E, F, G, A, B). No more crossing the screen to go from B to C: each note is one step from the centre and each direction becomes a reflex.
 
 ### Spoken words: the fastest method
 
-Just say the note names, one after another, without waiting: “si… sol… fa… si…”, in French. You can speak **ahead** of the notes shown: words go into a queue and are processed in order. The matching key flashes green (or red) so you can see what was understood without taking your eyes off the score.
+Just say the note names, one after another, without waiting: “B… G… F… B…”. You can speak **ahead** of the notes shown: words go into a queue and are processed in order. The matching key flashes green (or red) so you can see what was understood without taking your eyes off the score.
 
 - A **wrong** word counts as a mistake, then the app waits for a short silence so you can start again on the right note.
 - A word that is **not understood** does not count as a mistake: a little “huh?” sound tells you so.
-- The recognition (French Vosk model, ~40 MB downloaded only once) **runs entirely in your browser**.
+- The recognition (English Vosk model, ~40 MB downloaded only once) **runs entirely in your browser**.
 
 <p align="center">
   <img src="docs/screenshots/04-anticipation-etoile.png" width="280" alt="Look-ahead with 4 notes and star keyboard">
@@ -147,16 +147,16 @@ Just say the note names, one after another, without waiting: “si… sol… fa�
 
 ### Two hands 🎹: read the bass and treble clefs at the same time
 
-At each step, **two aligned notes**: one in bass clef, one in treble clef, like what your two hands play. Always read **the fa note first, then the sol note** (“do sol… mi la…”). The note to say is in black, the other one waits in grey, and the fa note turns green as soon as it is right.
+At each step, **two aligned notes**: one in bass clef, one in treble clef, like what your two hands play. Always read **the bass note first, then the treble note** (“C G… E A…”). The note to say is in black, the other one waits in grey, and the fa note turns green as soon as it is right.
 
 - A mistake on either note and **the pair starts again**, to keep the pair as one reflex.
-- If you say the sol note before the fa note, the app tells you: “**Swapped: fa first**”. It is the most common mistake at first, and the summary counts your swaps.
-- With **spoken words**, chain the pairs without pausing: the recognition uses a vocabulary of pairs (“do sol”, “la la”…), the most reliable in tests, especially for doubles like “do do”.
+- If you say the treble note before the bass note, the app tells you: “**Swapped: bass first**”. It is the most common mistake at first, and the summary counts your swaps.
+- With **spoken words**, chain the pairs without pausing: the recognition uses a vocabulary of pairs (“C G”, “A A”…), the most reliable in tests, especially for doubles like “C C”.
 - The summary gives the score in pairs, the time per pair and the delay between your two notes.
 - Every interval is possible, and middle C can fall in either clef.
 
 <p align="center">
-  <img src="docs/screenshots/12-deux-mains.png" width="280" alt="Two hands: the fa note validated in green, the sol note still to say">
+  <img src="docs/screenshots/12-deux-mains.png" width="280" alt="Two hands: the bass note validated in green, the treble note still to say">
 </p>
 
 ### Fast mode ⚡
@@ -198,13 +198,13 @@ The start screen keeps the history with two curves (your score going up, your ti
 | Setting | Choices |
 |---|---|
 | Number of notes | 10, 25, 50 or 100 |
-| Notes | one note at a time, or Two hands 🎹 (a fa + sol pair) |
+| Notes | one note at a time, or Two hands 🎹 (a bass + treble pair) |
 | Visible notes | 1 (classic) to 6 (look-ahead; at 5 and 6 the staff gets a little wider) |
 | Clef | treble and bass (grand staff), treble clef only, bass clef only (not applicable in Two hands) |
 | Notes to read | lines and spaces, lines only, spaces only |
 | Thirds ruler | hidden, left, right |
 | Answer | buttons only, sung voice (pitch, not in Two hands), spoken words |
-| Keyboard | line (Do to Si) or star (Do in the centre); the path always uses the line keyboard |
+| Keyboard | line (C to B) or star (C in the centre); the path always uses the line keyboard |
 | Review missed notes | off, 10, 20, 30 or 50% |
 | Sound | 🔊 piano, or 🔇 fast mode |
 
@@ -217,9 +217,9 @@ Every setting is remembered. The screen stays on during a game.
 The app speaks **10 languages**: French, English, Spanish, German, Italian, Portuguese (Brazil), Dutch, Polish, Romanian and Catalan. On first launch it uses your browser's language; the small 🌐 menu at the top of the home page lets you change it, and your choice is remembered.
 
 - Everything is translated: buttons, settings, messages, tips, level cards, end screens, this user guide and the printable mental palace.
-- **Note names don't change**: do, ré, mi, fa, sol, la, si, in every language.
-- **The voice stays French**: the speech recognition expects the French note names (“do, ré, mi…”), whatever the interface language. The app reminds you of this in the other languages.
-- The mental palace figures are based on French puns (*phare* for Fa, *lapin* for La…): in the other languages, the French word is given in brackets.
+- **In English, the notes are letters**: C, D, E, F, G, A, B, with middle C = C4, and the voice recognition understands the English letter names (a dedicated English model). The other languages keep do, ré, mi, fa, sol, la, si.
+- **Watch out for rhyming letters**: B, C, D, E and G all end with the same “ee” sound, and a small speech model sometimes mixes them up (D and B, G and E). Speak clearly, with a short pause between notes. If it bothers you, choose French: the voice then expects do, ré, mi, which are easier to tell apart.
+- The English mental palace is an alphabet: each picture starts with the letter of its note (*balloon* = B, *duck* = D, *fish* = F…). Spanish, Italian, Catalan, Romanian and Portuguese have their own palace too; the other languages use the French puns, with the French word in brackets.
 
 ---
 
@@ -261,7 +261,7 @@ Then open **http://localhost:8000/** (not `0.0.0.0`, otherwise the browser block
 | `entrainement.html` | free practice, the complete app in a single file (piano sounds included); it also plays the path levels |
 | `parcours.html` | the path: levels, locks, stars, badges, tips, export / import |
 | `solfege.html` | old address, redirects to `entrainement.html` |
-| `model.tar.gz` | French speech recognition model, loaded only in “spoken words” mode |
+| `model.tar.gz`, `model.en.tar.gz` | speech recognition models (French, English), loaded only in “spoken words” mode, for the chosen language |
 | `palais-mental-A4.pdf` | the mental palace for the spaces, to print (`palais-mental-A4.en.pdf`, `.es.pdf`… in the other languages) |
 | `lang/` | the interface translations, one per language (`en.js`, `es.js`…): each text's key is the French text |
 | `README.en.md`, `README.es.md`… | this user guide in the other languages |
@@ -283,7 +283,7 @@ Contributions are welcome: open an *issue* for an idea or a bug, or a *pull requ
 ## 🙏 Credits
 
 - **Piano sounds**: [Salamander Grand Piano](https://github.com/sfzinstruments/SalamanderGrandPiano) (Yamaha C5), by Alexander Holm, **CC BY 3.0** licence.
-- **Speech recognition**: [Vosk](https://alphacephei.com/vosk/) (Alpha Cephei) via [vosk-browser](https://github.com/ccoreilly/vosk-browser) (Apache 2.0), model `vosk-model-small-fr-0.22`.
+- **Speech recognition**: [Vosk](https://alphacephei.com/vosk/) (Alpha Cephei) via [vosk-browser](https://github.com/ccoreilly/vosk-browser) (Apache 2.0), models `vosk-model-small-fr-0.22` (French) and `vosk-model-small-en-us-0.15` (English).
 - **“Ding” sound** for fixed notes: Fabrice MOUGIN · **treble clef icon** (and the installed app icons derived from it): Judith MOUGIN, both placed in the public domain (**CC0**).
 
 Details of third-party licences are in [`NOTICE.md`](NOTICE.md).

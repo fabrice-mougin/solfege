@@ -60,7 +60,7 @@ O percurso é jogado **com a voz** (palavras faladas), com **4 notas visíveis**
 - ▶️ **Um clique para jogar**: a ficha do nível lembra as regras; «Começar» inicia o exercício direto, como os links das dicas.
 - 🎨 **A moldura da ficha** indica o estado do nível: dourada para uma estrela, verde para um nível aprovado, azul para um nível a aprovar, pontilhada para um nível bloqueado.
 - 🔁 **Da capo** (no Obstinado, 100 notas): um botãozinho ao lado de «Começar» para os verdadeiros obstinados. Assim que o objetivo fica impossível (o 3.º erro quando se mira o verde, o 1.º quando se mira a estrela, ou uma média lenta demais no fim), a série recomeça sozinha desde o início, sem tocar na tela, até dar certo. Só a tentativa bem-sucedida entra no histórico; depois, «Começar» volta a ser um Obstinado normal. *Da capo*, em italiano «desde a cabeça», é a indicação numa partitura que pede para recomeçar a peça desde o início.
-- 🏛 **Palácio da memória**: os níveis de espaços mostram a figura de cada nota nova (o farol para o Fa3, o coelho para o La3…).
+- 🏛 **Palácio da memória**: os níveis de espaços mostram a figura de cada nota nova (o farol para o Fa3, o lagarto para o La3…).
 - 📉 **Seu progresso**: cada nível mostra a curva do seu tempo médio, tentativa após tentativa, com os limites de aprovação e de estrela. Mesmo quando trava, você vê que está avançando.
 - 😮 **Foi por pouco?** A tela final diz o que faltou («1 erro a mais», «faltaram 0,3 s por nota») e comemora seus 🏅 recordes pessoais de precisão e velocidade.
 - 🔁 **Contador de tentativas**: o número de partidas completas num nível desde o seu último sucesso. Ele volta a zero a cada nível aprovado e desaparece com a estrela.
@@ -113,7 +113,7 @@ Aparece uma nota e você diz o nome dela. Se errar, a nota fica vermelha e o app
 
 ### O palácio da memória dos espaços
 
-Um recurso mnemônico para imprimir: cada espaço tem a sua figura (uma arraia-manta para o Ré, um feixe de lenha para o Fá, um laço para o Lá, um dodô para o Dó…). As figuras se baseiam em trocadilhos franceses (*raie* ≈ ré, *fagot* ≈ fa…), por isso a palavra francesa aparece entre parênteses. O link está na tela inicial: **[palais-mental-A4.pt.pdf](palais-mental-A4.pt.pdf)**.
+Um recurso mnemônico para imprimir, pensado em português: cada espaço tem uma figura cujo nome começa com a sua nota. Uma **re**na para o Ré1, um **fa**ntasma para o Fá1, um **la**ço para o Lá1, um **do**minó para o Dó2, uma espiga de **mi**lho para o Mi2, a **ré**gua amarela para o Ré3, um **la**garto para o Lá3, um **sol**dadinho de chumbo para o Sol4… e uma **si**rene sob cada linha de Dó. No Brasil, o *r* inicial soa como *h*: *rena* e *régua* soam como *ré*. O link está na tela inicial: **[palais-mental-A4.pt.pdf](palais-mental-A4.pt.pdf)**.
 
 <p align="center">
   <img src="docs/screenshots/09-palais-mental.png" width="320" alt="Palácio da memória dos espaços, A4 para imprimir">
@@ -219,7 +219,7 @@ O app fala **10 idiomas**: francês, inglês, espanhol, alemão, italiano, portu
 - Tudo está traduzido: botões, configurações, mensagens, dicas, fichas, telas finais, este manual e o palácio da memória para imprimir.
 - **Os nomes das notas não mudam**: do, ré, mi, fa, sol, la, si, em todos os idiomas.
 - **A voz continua em francês**: o reconhecimento de voz espera os nomes de notas franceses («do, ré, mi…»), seja qual for o idioma da interface. O app lembra isso nos outros idiomas.
-- As figuras do palácio da memória se baseiam em trocadilhos franceses (*phare* para o Fá, *lapin* para o Lá…): nos outros idiomas, a palavra francesa aparece entre parênteses.
+- O palácio da memória em português tem as suas próprias figuras: cada nome começa com a sua nota (*rena* = ré, *fantasma* = fá, *lagarto* = lá…). O mesmo vale para o espanhol, o italiano, o catalão e o romeno. Nos outros idiomas, as figuras se baseiam em trocadilhos franceses e a palavra francesa aparece entre parênteses.
 
 ---
 

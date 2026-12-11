@@ -60,7 +60,7 @@ El recorregut es juga **amb la veu** (paraules parlades), amb **4 notes visibles
 - ▶️ **Un clic per jugar**: la fitxa del nivell recorda les regles; «Comença» llança l'exercici directament, com els enllaços dels consells.
 - 🎨 **El marc de la fitxa** indica l'estat del nivell: or per a una estrella, verd per a un nivell superat, blau per a un nivell per superar, puntejat per a un nivell bloquejat.
 - 🔁 **Da capo** (a Incansable, 100 notes): un botonet al costat de «Comença» per als veritables incansables. Tan bon punt l'objectiu es fa impossible (el 3r error quan apuntes al verd, el 1r quan apuntes a l'estrella, o una mitjana massa lenta al final), la sèrie torna a començar sola des del principi, sense tocar la pantalla, fins a aconseguir-ho. Només l'intent reeixit entra a l'historial; després, «Comença» torna a ser un Incansable normal. *Da capo*, en italià «des del cap», és la indicació d'una partitura que demana tornar a començar la peça des del principi.
-- 🏛 **Palau de la memòria**: els nivells d'espais mostren la figura de cada nota nova (el far per al Fa3, el conill per al La3…).
+- 🏛 **Palau de la memòria**: els nivells d'espais mostren la figura de cada nota nova (el far per al Fa3, el laberint per al La3…).
 - 📉 **El teu progrés**: cada nivell mostra la corba del teu temps mitjà, intent rere intent, amb els llindars de superació i d'estrella. Fins i tot quan t'encalles, veus que avança.
 - 😮 **Per molt poc?** La pantalla final et diu què faltava («1 error de més», «et faltaven 0,3 s per nota») i celebra els teus 🏅 rècords personals de precisió i velocitat.
 - 🔁 **Comptador d'intents**: el nombre de partides completes en un nivell des del teu últim èxit. Torna a zero cada vegada que superes un nivell i desapareix amb l'estrella.
@@ -113,7 +113,7 @@ Apareix una nota i en dius el nom. Si t'equivoques, la nota es torna vermella i 
 
 ### El palau de la memòria dels espais
 
-Un recurs mnemotècnic per imprimir: cada espai té la seva figura (una manta per al Ré, un feix de llenya per al Fa, un llaç per al La, un dodo per al Do…). Les figures es basen en jocs de paraules francesos (*raie* ≈ ré, *fagot* ≈ fa…), per això la paraula francesa apareix entre parèntesis. L'enllaç és a la pantalla d'inici: **[palais-mental-A4.ca.pdf](palais-mental-A4.ca.pdf)**.
+Un recurs mnemotècnic per imprimir, pensat en català: cada espai té una figura el nom de la qual comença per la seva nota. Un **re**n per al Ré1, un **fa**ntasma per al Fa1, una **là**mpada per al La1, un **dò**mino per al Do2, un **mi**tjó per al Mi2, un **la**berint per al La3, un **do**fí per al Do4, un **sol**dadet de plom per al Sol4… i una **si**rena sota cada línia de Do. L'enllaç és a la pantalla d'inici: **[palais-mental-A4.ca.pdf](palais-mental-A4.ca.pdf)**.
 
 <p align="center">
   <img src="docs/screenshots/09-palais-mental.png" width="320" alt="Palau de la memòria dels espais, A4 per imprimir">
@@ -219,7 +219,7 @@ L'app parla **10 idiomes**: francès, anglès, castellà, alemany, italià, port
 - Tot està traduït: botons, ajustos, missatges, consells, fitxes, pantalles finals, aquest manual i el palau de la memòria per imprimir.
 - **Els noms de les notes no canvien**: do, ré, mi, fa, sol, la, si, en tots els idiomes.
 - **La veu continua en francès**: el reconeixement de veu espera els noms de notes francesos («do, ré, mi…»), sigui quin sigui l'idioma de la interfície. L'app ho recorda en els altres idiomes.
-- Les figures del palau de la memòria es basen en jocs de paraules francesos (*phare* per al Fa, *lapin* per al La…): en els altres idiomes, la paraula francesa apareix entre parèntesis.
+- El palau de la memòria en català té les seves pròpies figures: cada nom comença per la seva nota (*ren* = re, *fantasma* = fa, *laberint* = la…). El mateix passa amb el castellà, l'italià, el romanès i el portuguès. En els altres idiomes, les figures es basen en jocs de paraules francesos i la paraula francesa apareix entre parèntesis.
 
 ---
 

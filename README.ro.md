@@ -60,7 +60,7 @@ Parcursul se joacă **cu vocea** (cuvinte rostite), cu **4 note vizibile** ca s�
 - ▶️ **Un clic ca să joci**: fișa nivelului amintește regulile; „Începe” pornește direct exercițiul, la fel ca linkurile din sfaturi.
 - 🎨 **Chenarul fișei** arată starea nivelului: auriu pentru o stea, verde pentru un nivel trecut, albastru pentru un nivel de trecut, punctat pentru un nivel blocat.
 - 🔁 **Da capo** (la Înverșunat, 100 de note): un mic buton lângă „Începe” pentru adevărații înverșunați. De îndată ce obiectivul devine imposibil (a 3-a greșeală când ținești verdele, prima când ținești steaua, sau o medie prea lentă la final), seria se reia singură de la început, fără să atingi ecranul, până la reușită. Doar încercarea reușită intră în istoric; apoi „Începe” redevine un Înverșunat obișnuit. *Da capo*, în italiană „de la cap”, este indicația de pe partitură care cere reluarea piesei de la început.
-- 🏛 **Palatul memoriei**: nivelurile de spații arată figurina fiecărei note noi (farul pentru Fa3, iepurele pentru La3…).
+- 🏛 **Palatul memoriei**: nivelurile de spații arată figurina fiecărei note noi (farul pentru Fa3, labirintul pentru La3…).
 - 📉 **Progresul tău**: fiecare nivel arată curba timpului tău mediu, încercare după încercare, cu pragurile de trecere și de stea. Chiar și când te blochezi, vezi că avansează.
 - 😮 **A lipsit puțin?** Ecranul final îți spune ce a lipsit („1 greșeală în plus”, „ți-au lipsit 0,3 s pe notă”) și sărbătorește 🏅 recordurile tale personale de precizie și viteză.
 - 🔁 **Contor de încercări**: numărul de jocuri complete pe un nivel de la ultima ta reușită. Revine la zero la fiecare nivel trecut și dispare odată cu steaua.
@@ -113,7 +113,7 @@ Apare o notă și tu îi spui numele. La o greșeală, nota devine roșie și ap
 
 ### Palatul memoriei pentru spații
 
-Un ajutor mnemotehnic de tipărit: fiecare spațiu are figurina lui (un pește manta pentru Ré, o legătură de vreascuri pentru Fa, un laso pentru La, o pasăre dodo pentru Do…). Figurinele se bazează pe jocuri de cuvinte franceze (*raie* ≈ ré, *fagot* ≈ fa…), de aceea cuvântul francez apare în paranteză. Linkul e pe ecranul de start: **[palais-mental-A4.ro.pdf](palais-mental-A4.ro.pdf)**.
+Un ajutor mnemotehnic de tipărit, gândit în română: fiecare spațiu are o figurină al cărei nume începe cu nota sa. Un **re**n pentru Ré1, o **fa**ntomă pentru Fa1, o **la**mpă pentru La1, un **do**mino pentru Do2, **mi**ere pentru Mi2, o **sol**niță pentru Sol2, **re**gele (coroana lui) pentru Ré3, un **la**birint pentru La3, un **sol**dățel de plumb pentru Sol4… și o **si**renă sub fiecare linie de Do. Linkul e pe ecranul de start: **[palais-mental-A4.ro.pdf](palais-mental-A4.ro.pdf)**.
 
 <p align="center">
   <img src="docs/screenshots/09-palais-mental.png" width="320" alt="Palatul memoriei pentru spații, A4 de tipărit">
@@ -219,7 +219,7 @@ Aplicația vorbește **10 limbi**: franceză, engleză, spaniolă, germană, ita
 - Totul e tradus: butoane, setări, mesaje, sfaturi, fișe, ecrane finale, acest ghid și palatul memoriei de tipărit.
 - **Numele notelor nu se schimbă**: do, ré, mi, fa, sol, la, si, în toate limbile.
 - **Vocea rămâne franceză**: recunoașterea vocală așteaptă numele franceze ale notelor („do, ré, mi…”), oricare ar fi limba interfeței. Aplicația amintește acest lucru în celelalte limbi.
-- Figurinele palatului memoriei se bazează pe jocuri de cuvinte franceze (*phare* pentru Fa, *lapin* pentru La…): în celelalte limbi, cuvântul francez apare în paranteză.
+- Palatul memoriei în română are propriile figurine: fiecare nume începe cu nota sa (*ren* = re, *fantomă* = fa, *solniță* = sol…). La fel și în spaniolă, italiană, catalană și portugheză. În celelalte limbi, figurinele se bazează pe jocuri de cuvinte franceze, iar cuvântul francez apare în paranteză.
 
 ---
 

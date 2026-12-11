@@ -27,7 +27,7 @@ Que tu débutes et confondes encore le Fa et le La en clé de fa, ou que tu lise
 - **Elle s'adapte à ton niveau** : règle d'aide pour débuter, une seule clé, lignes ou interlignes seulement, puis anticipation jusqu'à 6 notes à l'avance pour les plus rapides.
 - **Elle retient tes erreurs** et te les repropose à la partie suivante, jusqu'à ce qu'elles soient corrigées.
 - **Tu vois tes progrès** : score, temps par note, courbes et historique.
-- **En 10 langues** : français, anglais, espagnol, allemand, italien, portugais, néerlandais, polonais, roumain et catalan. Les noms de notes restent do, ré, mi…
+- **En 10 langues** : français, anglais, espagnol, allemand, italien, portugais, néerlandais, polonais, roumain et catalan. Les notes restent do, ré, mi…, sauf en anglais : C, D, E…
 - **Tout reste chez toi** : un seul fichier, aucun compte, aucune donnée envoyée sur Internet (même la reconnaissance vocale tourne dans ton navigateur).
 
 ---
@@ -215,9 +215,9 @@ Tous les réglages sont mémorisés. L'écran reste allumé pendant une partie.
 L'appli parle **10 langues** : français, anglais, espagnol, allemand, italien, portugais (Brésil), néerlandais, polonais, roumain et catalan. Au premier lancement, elle prend la langue de ton navigateur ; le petit menu 🌐 en haut de l'accueil permet d'en changer, et le choix est mémorisé.
 
 - Tout est traduit : boutons, réglages, messages, conseils, fiches, écrans de fin, ce mode d'emploi et le palais mental à imprimer.
-- **Les noms de notes ne changent pas** : do, ré, mi, fa, sol, la, si, dans toutes les langues.
-- **La voix reste en français** : la reconnaissance vocale attend les noms de notes français (« do, ré, mi… »), quelle que soit la langue de l'interface. L'appli le rappelle dans les autres langues.
-- Les figurines du palais mental reposent sur des jeux de mots français (le *phare* pour le Fa, le *lapin* pour le La…) : dans les autres langues, le mot français est rappelé entre parenthèses.
+- **Les noms de notes** restent do, ré, mi, fa, sol, la, si, sauf en **anglais**, qui utilise les lettres C, D, E, F, G, A, B (Do central = C4) : pour apprendre à lire en lettres, choisis l'anglais.
+- **La voix** : en anglais, la reconnaissance vocale comprend les lettres anglaises, avec son propre modèle (`model.en.tar.gz`). Dans les autres langues, elle attend les noms de notes français (« do, ré, mi… ») et l'appli le rappelle. Les lettres B, C, D, E et G riment en anglais (« bi, si, di, i, dji ») : un petit modèle les confond parfois, voir [ETUDE-PRONONCIATION.md](ETUDE-PRONONCIATION.md).
+- Les figurines du palais mental reposent sur des jeux de mots français (le *phare* pour le Fa, le *lapin* pour le La…). L'**espagnol**, l'**italien**, le **catalan**, le **roumain**, le **portugais** et l'**anglais** (un abécédaire : *balloon* = B, *duck* = D…) ont leur propre palais, pensé dans leur langue : chaque nom commence par sa note (*reno* / *renna* / *ren* = ré, *fantasma* = fa, *lagarto* / *lama* / *laberint* = la…). Dans les autres langues, le mot français est rappelé entre parenthèses.
 
 ---
 
@@ -259,7 +259,7 @@ Puis ouvre **http://localhost:8000/** (et pas `0.0.0.0`, sinon le navigateur blo
 | `entrainement.html` | l'entraînement libre, l'appli complète en un seul fichier (sons de piano inclus) ; il joue aussi les niveaux du parcours |
 | `parcours.html` | le parcours : niveaux, cadenas, étoiles, badges, conseils, export / import |
 | `solfege.html` | ancienne adresse, redirige vers `entrainement.html` |
-| `model.tar.gz` | modèle de reconnaissance vocale français, chargé seulement en mode « mots parlés » |
+| `model.tar.gz`, `model.en.tar.gz` | modèles de reconnaissance vocale (français, anglais), chargés seulement en mode « mots parlés », selon la langue |
 | `palais-mental-A4.pdf` | le palais mental des interlignes, à imprimer (`palais-mental-A4.en.pdf`, `.es.pdf`… dans les autres langues) |
 | `lang/` | les traductions de l'interface, une par langue (`en.js`, `es.js`…) : la clé de chaque texte est le texte français |
 | `README.en.md`, `README.es.md`… | ce mode d'emploi dans les autres langues |
