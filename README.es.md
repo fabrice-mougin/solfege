@@ -48,6 +48,7 @@ El recorrido se juega **con la voz** (palabras habladas), con **4 notas visibles
 | Clave de fa – líneas | Fa La → + Ré → + Si → + Sol → + Mi1 → + Do1 → + Do3 |
 | Clave de sol – espacios 🏛 | Fa La → + Do → + Mi → + Ré3 y Sol4 → + Si4 |
 | Clave de fa – espacios 🏛 | Sol Mi → + Do → + La → + Si2 → + Fa1 y Ré1 |
+| Clave por clave | toda la clave de sol (líneas y espacios), luego toda la clave de fa (fuera de las insignias) |
 | Toda la gama | todas las líneas, todos los espacios y luego todo |
 | Dos manos 🎹 | líneas, espacios, todo |
 

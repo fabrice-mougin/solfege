@@ -463,5 +463,12 @@ Object.assign(window.I18N, {
 "20 % des notes": "20 % der Noten",
 "30 % des notes": "30 % der Noten",
 "50 % des notes": "50 % der Noten",
-"Inversé : fa d'abord": "Vertauscht: zuerst fa"
+"Inversé : fa d'abord": "Vertauscht: zuerst fa",
+"Clé par clé": "Schlüssel für Schlüssel",
+"Clé de sol – lignes et interlignes": "Violinschlüssel – Linien und Zwischenräume",
+"Clé de fa – lignes et interlignes": "Bassschlüssel – Linien und Zwischenräume",
+"Toutes les notes de la clé de sol, lignes et interlignes.": "Alle Noten des Violinschlüssels, Linien und Zwischenräume.",
+"Toutes les notes de la clé de fa, lignes et interlignes.": "Alle Noten des Bassschlüssels, Linien und Zwischenräume.",
+"Termine d'abord les parcours « Clé de sol – lignes » et « Clé de sol – interlignes ».": "Schließe zuerst die Lernpfade „Violinschlüssel – Linien“ und „Violinschlüssel – Zwischenräume“ ab.",
+"Termine d'abord les parcours « Clé de fa – lignes » et « Clé de fa – interlignes ».": "Schließe zuerst die Lernpfade „Bassschlüssel – Linien“ und „Bassschlüssel – Zwischenräume“ ab."
 });

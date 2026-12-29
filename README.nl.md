@@ -48,6 +48,7 @@ Het leerpad wordt **met de stem** gespeeld (gesproken woorden), met **4 zichtbar
 | F-sleutel – lijnen | Fa La → + Ré → + Si → + Sol → + Mi1 → + Do1 → + Do3 |
 | G-sleutel – tussenruimtes 🏛 | Fa La → + Do → + Mi → + Ré3 en Sol4 → + Si4 |
 | F-sleutel – tussenruimtes 🏛 | Sol Mi → + Do → + La → + Si2 → + Fa1 en Ré1 |
+| Sleutel voor sleutel | de hele G-sleutel (lijnen en tussenruimtes), dan de hele F-sleutel (telt niet mee voor de badges) |
 | Het hele bereik | alle lijnen, alle tussenruimtes, dan alles |
 | Twee handen 🎹 | lijnen, tussenruimtes, alles |
 

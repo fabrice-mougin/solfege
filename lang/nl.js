@@ -463,5 +463,12 @@ Object.assign(window.I18N, {
 "20 % des notes": "20 % van de noten",
 "30 % des notes": "30 % van de noten",
 "50 % des notes": "50 % van de noten",
-"Inversé : fa d'abord": "Omgedraaid: eerst fa"
+"Inversé : fa d'abord": "Omgedraaid: eerst fa",
+"Clé par clé": "Sleutel voor sleutel",
+"Clé de sol – lignes et interlignes": "G-sleutel – lijnen en tussenruimtes",
+"Clé de fa – lignes et interlignes": "F-sleutel – lijnen en tussenruimtes",
+"Toutes les notes de la clé de sol, lignes et interlignes.": "Alle noten van de G-sleutel, lijnen en tussenruimtes.",
+"Toutes les notes de la clé de fa, lignes et interlignes.": "Alle noten van de F-sleutel, lijnen en tussenruimtes.",
+"Termine d'abord les parcours « Clé de sol – lignes » et « Clé de sol – interlignes ».": "Maak eerst de leerpaden „G-sleutel – lijnen” en „G-sleutel – tussenruimtes” af.",
+"Termine d'abord les parcours « Clé de fa – lignes » et « Clé de fa – interlignes ».": "Maak eerst de leerpaden „F-sleutel – lijnen” en „F-sleutel – tussenruimtes” af."
 });

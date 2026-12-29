@@ -48,6 +48,7 @@ The path is played **by voice** (spoken words), with **4 visible notes** to lear
 | Bass clef – lines | F A → + D → + B → + G → + E2 → + C2 → + C4 |
 | Treble clef – spaces 🏛 | F A → + C → + E → + D4 and G5 → + B5 |
 | Bass clef – spaces 🏛 | G E → + C → + A → + B3 → + F2 and D2 |
+| One clef at a time | the whole treble clef (lines and spaces), then the whole bass clef (not counted for badges) |
 | Full range | all lines, all spaces, then everything |
 | Two hands 🎹 | lines, spaces, everything |
 

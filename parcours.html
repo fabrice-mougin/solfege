@@ -259,6 +259,13 @@ function buildLevels(){
     {id:'E2', title:T('Toute la gamme – interlignes'), notes:all('C').concat(all('D')), tip:SPACES_TIP, palace:true},
     {id:'E3', title:T('Toute la gamme'), notes:all('A').concat(all('B'), all('C'), all('D')), tip:T('Toutes les notes des deux clés, lignes et interlignes.')},
   ];
+  // Clé par clé : chaque clé entière (lignes et interlignes), entre les quatre branches et « Toute la gamme ».
+  // Hors calcul des badges (extra) : les badges et l'ouverture de Deux mains restent calculés comme avant.
+  const K = [
+    {id:'K1', title:T('Clé de sol – lignes et interlignes'), notes:all('A').concat(all('C')), allow:['A', 'C'], tip:T('Toutes les notes de la clé de sol, lignes et interlignes.')},
+    {id:'K2', title:T('Clé de fa – lignes et interlignes'), notes:all('B').concat(all('D')), allow:['B', 'D'], tip:T('Toutes les notes de la clé de fa, lignes et interlignes.')},
+  ];
+  K.forEach((e, i) => { const lv = Object.assign({branch:'K', idx:i, newNotes:[], duo:false, palace:false, look:4, extra:true}, e); L.push(lv); byId[lv.id] = lv; });
   E.forEach((e, i) => { const lv = Object.assign({branch:'E', idx:i, newNotes:[], duo:false, palace:false, look:5}, e); L.push(lv); byId[lv.id] = lv; });
   const P = [
     {id:'P1', title:T('Deux mains – lignes'), pos:'lines'},
@@ -272,9 +279,10 @@ function buildLevels(){
 const {L: LEVELS, byId: LV} = buildLevels();
 const BRANCHES = [
   ...BRANCH_DEFS.map(b => ({id:b.id, title:b.title, clef:b.clef, kind:b.kind})),
+  {id:'K', title:T('Clé par clé'), clef:'both', kind:'all'},
   {id:'E', title:T('Toute la gamme'), clef:'both', kind:'all'},
 ];
-const SINGLE_IDS = LEVELS.filter(l => !l.duo).map(l => l.id);
+const SINGLE_IDS = LEVELS.filter(l => !l.duo && !l.extra).map(l => l.id);   // niveaux comptés pour les badges note simple
 const DUO_IDS = LEVELS.filter(l => l.duo).map(l => l.id);
 const isPassed = (ach, id) => !!(ach[id] && ach[id].passed);
 const isStar = (ach, id) => !!(ach[id] && ach[id].star);
@@ -285,11 +293,14 @@ function badgeOf(ach, ids){
   return {passed, stars, total:ids.length, bronze:all, silver:all && stars >= Math.ceil(ids.length/2), gold:all && stars === ids.length};
 }
 // Cadenas : A1 ouvert ; dans une branche, chaque niveau ouvre le suivant ; A1 ouvre B, C, D en parallèle ;
+// K1 (clé de sol entière) après A et C, K2 (clé de fa entière) après B et D ;
 // E1 après A et B, E2 après C et D, E3 après E1 et E2 ; Deux mains après le badge bronze note simple.
 function isOpen(ach, id){
   const lv = LV[id]; if(!lv) return false;
   if(id === 'A1') return true;
   if(lv.branch === 'P') return badgeOf(ach, SINGLE_IDS).bronze;
+  if(id === 'K1') return isPassed(ach, 'A5') && isPassed(ach, 'C5');
+  if(id === 'K2') return isPassed(ach, 'B7') && isPassed(ach, 'D5');
   if(lv.branch === 'E'){
     if(id === 'E1') return isPassed(ach, 'A5') && isPassed(ach, 'B7');
     if(id === 'E2') return isPassed(ach, 'C5') && isPassed(ach, 'D5');
@@ -301,6 +312,8 @@ function isOpen(ach, id){
 function lockReason(ach, id){
   const lv = LV[id];
   if(lv.branch === 'P') return T('Obtiens d\'abord le badge bronze note simple (tous les niveaux note simple réussis).');
+  if(id === 'K1') return T('Termine d\'abord les parcours « Clé de sol – lignes » et « Clé de sol – interlignes ».');
+  if(id === 'K2') return T('Termine d\'abord les parcours « Clé de fa – lignes » et « Clé de fa – interlignes ».');
   if(id === 'E1') return T('Termine d\'abord les parcours « Clé de sol – lignes » et « Clé de fa – lignes ».');
   if(id === 'E2') return T('Termine d\'abord les parcours « Clé de sol – interlignes » et « Clé de fa – interlignes ».');
   if(id === 'E3') return T('Réussis d\'abord « Toute la gamme – lignes » et « Toute la gamme – interlignes ».');
@@ -396,9 +409,9 @@ function branchOfNote(k){
 // Fractionné à retravailler pour un niveau bloqué : la branche où se concentrent erreurs et lenteurs
 function targetFor(ach, id, list){
   const lv = LV[id], open = x => isOpen(ach, x);
-  if(lv.branch === 'E' || lv.branch === 'P'){
+  if(lv.branch === 'E' || lv.branch === 'P' || lv.branch === 'K'){
     const pos = lv.branch === 'E' ? ({E1:'lines', E2:'spaces'}[id] || 'all') : lv.pos;
-    const allowed = pos === 'lines' ? ['A', 'B'] : pos === 'spaces' ? ['C', 'D'] : ['A', 'B', 'C', 'D'];
+    const allowed = lv.allow || (pos === 'lines' ? ['A', 'B'] : pos === 'spaces' ? ['C', 'D'] : ['A', 'B', 'C', 'D']);
     const agg = {}; allowed.forEach(b => agg[b] = [0, 0, 0, 0]);
     list.slice(-10).forEach(r => Object.entries(r.notes || {}).forEach(([k, e]) => {
       const b = branchOfNote(k); if(!agg[b]) return;

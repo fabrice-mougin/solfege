@@ -48,6 +48,7 @@ El recorregut es juga **amb la veu** (paraules parlades), amb **4 notes visibles
 | Clau de fa – línies | Fa La → + Ré → + Si → + Sol → + Mi1 → + Do1 → + Do3 |
 | Clau de sol – espais 🏛 | Fa La → + Do → + Mi → + Ré3 i Sol4 → + Si4 |
 | Clau de fa – espais 🏛 | Sol Mi → + Do → + La → + Si2 → + Fa1 i Ré1 |
+| Clau per clau | tota la clau de sol (línies i espais), després tota la clau de fa (fora de les insígnies) |
 | Tota la gamma | totes les línies, tots els espais i després tot |
 | Dues mans 🎹 | línies, espais, tot |
 

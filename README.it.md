@@ -48,6 +48,7 @@ Il percorso si gioca **con la voce** (parole pronunciate), con **4 note visibili
 | Chiave di basso – righe | Fa La → + Ré → + Si → + Sol → + Mi1 → + Do1 → + Do3 |
 | Chiave di violino – spazi 🏛 | Fa La → + Do → + Mi → + Ré3 e Sol4 → + Si4 |
 | Chiave di basso – spazi 🏛 | Sol Mi → + Do → + La → + Si2 → + Fa1 e Ré1 |
+| Chiave per chiave | tutta la chiave di violino (righe e spazi), poi tutta la chiave di basso (fuori dai badge) |
 | Tutta l'estensione | tutte le righe, tutti gli spazi, poi tutto |
 | Due mani 🎹 | righe, spazi, tutto |
 

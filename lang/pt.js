@@ -463,5 +463,12 @@ Object.assign(window.I18N, {
 "20 % des notes": "20 % das notas",
 "30 % des notes": "30 % das notas",
 "50 % des notes": "50 % das notas",
-"Inversé : fa d'abord": "Invertido: primeiro o fá"
+"Inversé : fa d'abord": "Invertido: primeiro o fá",
+"Clé par clé": "Clave por clave",
+"Clé de sol – lignes et interlignes": "Clave de sol – linhas e espaços",
+"Clé de fa – lignes et interlignes": "Clave de fá – linhas e espaços",
+"Toutes les notes de la clé de sol, lignes et interlignes.": "Todas as notas da clave de sol, linhas e espaços.",
+"Toutes les notes de la clé de fa, lignes et interlignes.": "Todas as notas da clave de fá, linhas e espaços.",
+"Termine d'abord les parcours « Clé de sol – lignes » et « Clé de sol – interlignes ».": "Termine antes os percursos «Clave de sol – linhas» e «Clave de sol – espaços».",
+"Termine d'abord les parcours « Clé de fa – lignes » et « Clé de fa – interlignes ».": "Termine antes os percursos «Clave de fá – linhas» e «Clave de fá – espaços»."
 });

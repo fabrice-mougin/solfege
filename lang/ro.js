@@ -463,5 +463,12 @@ Object.assign(window.I18N, {
 "20 % des notes": "20 % din note",
 "30 % des notes": "30 % din note",
 "50 % des notes": "50 % din note",
-"Inversé : fa d'abord": "Inversat: întâi fa"
+"Inversé : fa d'abord": "Inversat: întâi fa",
+"Clé par clé": "Cheie cu cheie",
+"Clé de sol – lignes et interlignes": "Cheia sol – linii și spații",
+"Clé de fa – lignes et interlignes": "Cheia fa – linii și spații",
+"Toutes les notes de la clé de sol, lignes et interlignes.": "Toate notele cheii sol, linii și spații.",
+"Toutes les notes de la clé de fa, lignes et interlignes.": "Toate notele cheii fa, linii și spații.",
+"Termine d'abord les parcours « Clé de sol – lignes » et « Clé de sol – interlignes ».": "Termină întâi parcursurile „Cheia sol – linii” și „Cheia sol – spații”.",
+"Termine d'abord les parcours « Clé de fa – lignes » et « Clé de fa – interlignes ».": "Termină întâi parcursurile „Cheia fa – linii” și „Cheia fa – spații”."
 });

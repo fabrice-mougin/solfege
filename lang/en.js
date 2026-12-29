@@ -463,5 +463,12 @@ Object.assign(window.I18N, {
 "20 % des notes": "20% of the notes",
 "30 % des notes": "30% of the notes",
 "50 % des notes": "50% of the notes",
-"Inversé : fa d'abord": "Swapped: bass first"
+"Inversé : fa d'abord": "Swapped: bass first",
+"Clé par clé": "One clef at a time",
+"Clé de sol – lignes et interlignes": "Treble clef – lines and spaces",
+"Clé de fa – lignes et interlignes": "Bass clef – lines and spaces",
+"Toutes les notes de la clé de sol, lignes et interlignes.": "Every note of the treble clef, lines and spaces.",
+"Toutes les notes de la clé de fa, lignes et interlignes.": "Every note of the bass clef, lines and spaces.",
+"Termine d'abord les parcours « Clé de sol – lignes » et « Clé de sol – interlignes ».": "First finish the “Treble clef – lines” and “Treble clef – spaces” paths.",
+"Termine d'abord les parcours « Clé de fa – lignes » et « Clé de fa – interlignes ».": "First finish the “Bass clef – lines” and “Bass clef – spaces” paths."
 });

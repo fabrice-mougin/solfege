@@ -48,6 +48,7 @@ O percurso é jogado **com a voz** (palavras faladas), com **4 notas visíveis**
 | Clave de fá – linhas | Fa La → + Ré → + Si → + Sol → + Mi1 → + Do1 → + Do3 |
 | Clave de sol – espaços 🏛 | Fa La → + Do → + Mi → + Ré3 e Sol4 → + Si4 |
 | Clave de fá – espaços 🏛 | Sol Mi → + Do → + La → + Si2 → + Fa1 e Ré1 |
+| Clave por clave | a clave de sol inteira (linhas e espaços), depois a clave de fá inteira (fora das medalhas) |
 | Toda a extensão | todas as linhas, todos os espaços, depois tudo |
 | Duas mãos 🎹 | linhas, espaços, tudo |
 

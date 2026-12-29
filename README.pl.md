@@ -48,6 +48,7 @@ Zanim wejdziesz na ścieżkę, wyświetla się **7 porad na start**, jedna na ek
 | Klucz basowy – linie | Fa La → + Ré → + Si → + Sol → + Mi1 → + Do1 → + Do3 |
 | Klucz wiolinowy – pola 🏛 | Fa La → + Do → + Mi → + Ré3 i Sol4 → + Si4 |
 | Klucz basowy – pola 🏛 | Sol Mi → + Do → + La → + Si2 → + Fa1 i Ré1 |
+| Klucz po kluczu | cały klucz wiolinowy (linie i pola), potem cały klucz basowy (nie liczy się do odznak) |
 | Cała skala | wszystkie linie, wszystkie pola, potem wszystko |
 | Dwie ręce 🎹 | linie, pola, wszystko |
 

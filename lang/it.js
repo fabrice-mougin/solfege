@@ -463,5 +463,12 @@ Object.assign(window.I18N, {
 "20 % des notes": "20 % delle note",
 "30 % des notes": "30 % delle note",
 "50 % des notes": "50 % delle note",
-"Inversé : fa d'abord": "Invertito: prima il fa"
+"Inversé : fa d'abord": "Invertito: prima il fa",
+"Clé par clé": "Chiave per chiave",
+"Clé de sol – lignes et interlignes": "Chiave di violino – righe e spazi",
+"Clé de fa – lignes et interlignes": "Chiave di basso – righe e spazi",
+"Toutes les notes de la clé de sol, lignes et interlignes.": "Tutte le note della chiave di violino, righe e spazi.",
+"Toutes les notes de la clé de fa, lignes et interlignes.": "Tutte le note della chiave di basso, righe e spazi.",
+"Termine d'abord les parcours « Clé de sol – lignes » et « Clé de sol – interlignes ».": "Completa prima i percorsi «Chiave di violino – righe» e «Chiave di violino – spazi».",
+"Termine d'abord les parcours « Clé de fa – lignes » et « Clé de fa – interlignes ».": "Completa prima i percorsi «Chiave di basso – righe» e «Chiave di basso – spazi»."
 });

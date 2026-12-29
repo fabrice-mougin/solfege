@@ -48,6 +48,7 @@ Parcursul se joacă **cu vocea** (cuvinte rostite), cu **4 note vizibile** ca s�
 | Cheia fa – linii | Fa La → + Ré → + Si → + Sol → + Mi1 → + Do1 → + Do3 |
 | Cheia sol – spații 🏛 | Fa La → + Do → + Mi → + Ré3 și Sol4 → + Si4 |
 | Cheia fa – spații 🏛 | Sol Mi → + Do → + La → + Si2 → + Fa1 și Ré1 |
+| Cheie cu cheie | toată cheia sol (linii și spații), apoi toată cheia fa (nu contează pentru insigne) |
 | Toată gama | toate liniile, toate spațiile, apoi tot |
 | Două mâini 🎹 | linii, spații, tot |
 

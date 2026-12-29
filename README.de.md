@@ -48,6 +48,7 @@ Der Lernpfad wird **mit der Stimme** gespielt (gesprochene Wörter), mit **4 sic
 | Bassschlüssel – Linien | Fa La → + Ré → + Si → + Sol → + Mi1 → + Do1 → + Do3 |
 | Violinschlüssel – Zwischenräume 🏛 | Fa La → + Do → + Mi → + Ré3 und Sol4 → + Si4 |
 | Bassschlüssel – Zwischenräume 🏛 | Sol Mi → + Do → + La → + Si2 → + Fa1 und Ré1 |
+| Schlüssel für Schlüssel | der ganze Violinschlüssel (Linien und Zwischenräume), dann der ganze Bassschlüssel (zählt nicht für die Abzeichen) |
 | Ganzer Tonumfang | alle Linien, alle Zwischenräume, dann alles |
 | Zwei Hände 🎹 | Linien, Zwischenräume, alles |
 

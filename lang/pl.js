@@ -463,5 +463,12 @@ Object.assign(window.I18N, {
 "20 % des notes": "20 % nut",
 "30 % des notes": "30 % nut",
 "50 % des notes": "50 % nut",
-"Inversé : fa d'abord": "Odwrotnie: najpierw fa"
+"Inversé : fa d'abord": "Odwrotnie: najpierw fa",
+"Clé par clé": "Klucz po kluczu",
+"Clé de sol – lignes et interlignes": "Klucz wiolinowy – linie i pola",
+"Clé de fa – lignes et interlignes": "Klucz basowy – linie i pola",
+"Toutes les notes de la clé de sol, lignes et interlignes.": "Wszystkie nuty klucza wiolinowego, linie i pola.",
+"Toutes les notes de la clé de fa, lignes et interlignes.": "Wszystkie nuty klucza basowego, linie i pola.",
+"Termine d'abord les parcours « Clé de sol – lignes » et « Clé de sol – interlignes ».": "Najpierw ukończ ścieżki „Klucz wiolinowy – linie” i „Klucz wiolinowy – pola”.",
+"Termine d'abord les parcours « Clé de fa – lignes » et « Clé de fa – interlignes ».": "Najpierw ukończ ścieżki „Klucz basowy – linie” i „Klucz basowy – pola”."
 });

@@ -46,6 +46,7 @@ Le parcours se joue **à la voix** (mots parlés), avec **4 notes visibles** pou
 | Clé de fa – lignes | Fa La → + Ré → + Si → + Sol → + Mi1 → + Do1 → + Do3 |
 | Clé de sol – interlignes 🏛 | Fa La → + Do → + Mi → + Ré3 et Sol4 → + Si4 |
 | Clé de fa – interlignes 🏛 | Sol Mi → + Do → + La → + Si2 → + Fa1 et Ré1 |
+| Clé par clé | la clé de sol entière (lignes et interlignes), puis la clé de fa entière (hors badges) |
 | Toute la gamme | toutes les lignes, tous les interlignes, puis tout |
 | Deux mains 🎹 | lignes, interlignes, tout |
 
