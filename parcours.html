@@ -355,7 +355,7 @@ function advise(ach, runs, now){
   const last = runs.filter(r => r.complete).slice(-1)[0];
   if(last && !last.passed && LV[last.id]){
     const ratio = last.n ? last.first/last.n : 0;
-    if(ratio >= 0.98 && last.avg >= 2000) out.push({ic:'🐢', w:2, text:T`« ${LV[last.id].title} » : c'est juste, mais encore lent (${DEC((last.avg/1000).toFixed(1))} s par ${last.duo ? T('couple') : T('note')}). Lis la note suivante pendant que tu dis la note courante : c'est l'anticipation qui fait gagner du temps.`, go:last.id});
+    if(ratio >= 0.98 && last.avg >= 2000) out.push({ic:'🐢', w:2, text:T`« ${LV[last.id].title} » : c'est juste, mais encore lent (${upN(last.avg)} s par ${last.duo ? T('couple') : T('note')}). Lis la note suivante pendant que tu dis la note courante : c'est l'anticipation qui fait gagner du temps.`, go:last.id});
     else if(last.avg < 2000 && ratio < 0.98) out.push({ic:'🎯', w:2, text:(last.n - last.first > 1 ? T`« ${LV[last.id].title} » : rapide, mais ${last.n - last.first} erreurs.` : T`« ${LV[last.id].title} » : rapide, mais ${last.n - last.first} erreur.`) + ' ' + T('Ralentis un tout petit peu : la précision d\'abord, la vitesse suivra.'), go:last.id});
   }
   // 4. étoiles à aller chercher
@@ -431,6 +431,8 @@ function targetFor(ach, id, list){
   return lv.idx > 0 ? lv.branch + lv.idx : id;
 }
 const fmtS = ms => DEC((ms/1000).toFixed(1)) + ' s';
+// au centième supérieur, comme l'écran de fin : un temps juste au-dessus d'une limite ne s'affiche jamais en dessous
+const upN = ms => { let v = Math.ceil(ms/10 - 1e-9)/100; if((v === 1 || v === 2) && ms < v*1000) v -= 0.01; return DEC(v.toFixed(2)); }, upS = ms => upN(ms) + ' s';
 
 // Conseils de paliers (10 et 30 essais sans progrès) et mesures de progrès
 function stagePools(ach, runs, now, len){
@@ -687,7 +689,7 @@ function mergeProgress(a1, r1, a2, r2){
     l.forEach((r, i) => {
       const c = r.star ? '#d4a017' : r.passed ? '#1a9b4b' : '#fff', st = r.star ? '#d4a017' : r.passed ? '#1a9b4b' : '#3b5bdb';
       const d = new Date(r.t), when = `${d.getDate()}/${d.getMonth() + 1} ${d.getHours()}h${String(d.getMinutes()).padStart(2, '0')}`;
-      g += `<circle cx="${x(i)}" cy="${y(r.avg)}" r="4.5" fill="${c}" stroke="${st}" stroke-width="2"><title>${when} · ${T`${fmtS(r.avg)} par ${u}`} · ${r.pct} % · ${r.len} ${us}${r.star ? ' · ⭐' : r.passed ? ' · ✓' : ''}</title></circle>`;
+      g += `<circle cx="${x(i)}" cy="${y(r.avg)}" r="4.5" fill="${c}" stroke="${st}" stroke-width="2"><title>${when} · ${T`${upS(r.avg)} par ${u}`} · ${r.pct} % · ${r.len} ${us}${r.star ? ' · ⭐' : r.passed ? ' · ✓' : ''}</title></circle>`;
     });
     g += `<text x="${X0}" y="${H - 4}" font-size="10" fill="#8a877e">${l.length > 2 ? T('premier essai') : ''}</text><text x="${X1}" y="${H - 4}" text-anchor="end" font-size="10" fill="#8a877e">${T('dernier')}</text>`;
     return `<div class="curve"><div class="cap">${T`📉 Ta progression : temps moyen par ${u} sur tes ${l.length} derniers essais complets`}<br><span style="color:#0e6b33">${T('╌ réussite &lt; 2 s ● réussi')}</span> · <span style="color:#6b4d00">${T('╌ étoile &lt; 1 s ● étoile')}</span></div><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${T('Courbe du temps moyen par essai')}">${g}</svg></div>`;
@@ -716,7 +718,7 @@ function mergeProgress(a1, r1, a2, r2){
     if(tries && tries.length){ const n = tries.length, pz = isPassed(ach, id);
       h += `<div class="tries">🔁 ${pz ? (n > 1 ? T`${n} essais vers l'étoile depuis la réussite` : T`${n} essai vers l'étoile depuis la réussite`) : (n > 1 ? T`${n} essais sur ce niveau` : T`${n} essai sur ce niveau`)}</div>`; }
     h += curveSvg(id);
-    if(a.best) h += `<div class="best">${T`Meilleur résultat : ${a.best.pct} % · ${DEC((a.best.avg/1000).toFixed(2))} s par ${u1} (${a.best.len} ${u})`}${a.star ? ' · ' + T`⭐ obtenue en ${a.starLen} ${u}` : a.passed ? ' · ' + T`✓ réussi en ${a.passLen} ${u}` : ''}</div>`;
+    if(a.best) h += `<div class="best">${T`Meilleur résultat : ${a.best.pct} % · ${upN(a.best.avg)} s par ${u1} (${a.best.len} ${u})`}${a.star ? ' · ' + T`⭐ obtenue en ${a.starLen} ${u}` : a.passed ? ' · ' + T`✓ réussi en ${a.passLen} ${u}` : ''}</div>`;
     if(!open) h += `<div class="locked">🔒 ${lockReason(ach, id)}</div>`;
     const ln = LENS.find(x => x[0] === len)[1];
     // Da capo : seulement en Acharné (100), sur un niveau ouvert dont l'étoile n'est pas encore décrochée

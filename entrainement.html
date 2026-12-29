@@ -1595,6 +1595,13 @@ if(window.applyI18n) applyI18n(document.body);   // traduction du HTML de la pag
     $('courseCard').hidden = false;
   }
   function loadJSON(k, d){ try{ const v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; }catch(e){ return d; } }
+  // Secondes au centième SUPÉRIEUR, pour ne jamais afficher une valeur sous une limite qu'on n'a pas atteinte
+  // (1004 ms -> « 1,01 » et non « 1,00 » ; 1000 ms pile reste « 1,00 », et c'est bien raté : il faut moins de 1 s)
+  function upSec(ms){
+    let v = Math.ceil(ms/10 - 1e-9)/100;
+    if((v === 1 || v === 2) && ms < v*1000) v -= 0.01;   // juste sous une limite (999,6 ms) : 0,99 et non 1,00
+    return DEC(v.toFixed(2));
+  }
   function finishCourse(C, U, p, res, o){
     const v = courseVerdict(U.n, U.first, U.avgMs, C.len);
     let dcWin = 0;
@@ -1604,7 +1611,7 @@ if(window.applyI18n) applyI18n(document.body);   // traduction du HTML de la pag
         S = {locked:true, wIgnore:true, res:[], pairs:[], duo:C.duo};
         const lim = DC.target === 'star' ? 1000 : 2000;
         DC.best = Math.max(DC.best, U.n);
-        return dacapoAbort(U.avgMs >= lim ? T`Les ${U.n} ${o.units}, mais ${DEC((U.avgMs/1000).toFixed(2))} s par ${o.unit} : il faut moins de ${lim/1000} s.` : T`Les ${U.n} ${o.units}, mais ${p} % du premier coup.`);
+        return dacapoAbort(U.avgMs >= lim ? T`Les ${U.n} ${o.units}, mais ${upSec(U.avgMs)} s par ${o.unit} : il faut moins de ${lim/1000} s.` : T`Les ${U.n} ${o.units}, mais ${p} % du premier coup.`);
       }
       dcWin = DC.attempt; DC.on = false;
       try{ const r = JSON.parse(localStorage.getItem(CRUN)); delete r.dacapo; localStorage.setItem(CRUN, JSON.stringify(r)); COURSE.dacapo = false; }catch(e){}
@@ -1631,20 +1638,20 @@ if(window.applyI18n) applyI18n(document.body);   // traduction du HTML de la pag
       a.runs = (a.runs || 0) + 1;
       ach[C.id] = a; localStorage.setItem(CACH, JSON.stringify(ach)); after = ach;
     }catch(e){ saved = false; }
-    const sec = DEC((U.avgMs/1000).toFixed(2));
+    const sec = upSec(U.avgMs);   // arrondi par excès : 1,004 s s'affiche 1,01 s (pas « 1,00 s » sous la limite de 1 s)
     // « Il te manquait… » : raté de peu (ou étoile ratée de peu)
     const nErr = U.n - U.first, maxErr = U.n - Math.ceil(0.98*U.n - 1e-9), over = nErr - maxErr;
-    const gap = ms => DEC((Math.max(0.1, Math.ceil(ms/100)/10)).toFixed(1)) + ' s';
+    const gap = ms => upSec(Math.max(10, ms)) + ' s';   // écart à la limite, au centième supérieur (au moins 0,01 s)
     let near = '';
     if(v.complete && !v.passed && over <= 2 && U.avgMs < 2600 && (over > 0 || U.avgMs >= 2000)){
       const bits = [];
       if(over > 0) bits.push(over > 1 ? T`${over} erreurs de trop` : T('1 erreur de trop'));
-      if(U.avgMs >= 2000) bits.push(T`il te manquait ${gap(U.avgMs - 1999)} par ${o.unit}`);
+      if(U.avgMs >= 2000) bits.push(T`il te manquait ${gap(U.avgMs - 2000)} par ${o.unit}`);
       near = T`😮 Si près ! ${bits.join(T(', et '))}. Rejoue tout de suite, tant que c'est chaud.`;
     } else if(v.passed && !v.star && nErr <= 1 && U.avgMs < 1300){
       const bits = [];
       if(nErr) bits.push(T('1 erreur de trop'));
-      if(U.avgMs >= 1000) bits.push(T`il te manquait ${gap(U.avgMs - 999)} par ${o.unit}`);
+      if(U.avgMs >= 1000) bits.push(T`il te manquait ${gap(U.avgMs - 1000)} par ${o.unit}`);
       near = T`😮 L'étoile était tout près : ${bits.join(T(', et '))}.`;
     }
     // Récompenses : Maestro, badge, branche terminée, étoile
@@ -1702,7 +1709,7 @@ if(window.applyI18n) applyI18n(document.body);   // traduction du HTML de la pag
     }
     window.scrollTo(0, 0);
   }
-  const sec2 = ms => DEC((ms/1000).toFixed(2)) + ' s';
+  const sec2 = ms => upSec(ms) + ' s';
 
   /* ---------- Démarrage ---------- */
   async function begin(){
